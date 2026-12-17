@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>my-portfolio · 项目深度复盘与原版视觉留存档案</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+        }
+        .archive-hero {
+            background: linear-gradient(135deg, #0f172a 0%, #312e81 55%, #1e40af 100%);
+            color: #fff;
+            padding: 28px 0 22px;
+            border-bottom: 4px solid #6366f1;
+        }
+        .archive-badge {
+            background: rgba(99, 102, 241, 0.25);
+            border: 1px solid rgba(165, 180, 252, 0.45);
+            color: #c7d2fe;
+            font-size: 0.8rem;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+        .mode-switch-bar {
+            background: #fff;
+            border-bottom: 1px solid #e2e8f0;
+            position: sticky;
+            top: 0;
+            z-index: 1020;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+        }
+        .nav-pills .nav-link {
+            color: #475569;
+            font-weight: 600;
+            border-radius: 8px;
+            padding: 8px 16px;
+        }
+        .nav-pills .nav-link.active {
+            background-color: #4f46e5;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+        }
+        .browser-mockup {
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+            background: #fff;
+        }
+        .browser-toolbar {
+            background: #1e293b;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #cbd5e1;
+        }
+        .browser-dots { display: flex; gap: 6px; }
+        .browser-dots span { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+        .browser-url {
+            background: #0f172a;
+            color: #a5b4fc;
+            padding: 4px 14px;
+            border-radius: 6px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.85rem;
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .subapp-switcher {
+            background: #0f172a;
+            padding: 10px 20px;
+            border-top: 1px solid #334155;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .subapp-btn {
+            color: #cbd5e1;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .subapp-btn:hover, .subapp-btn.active {
+            background: #4f46e5;
+            color: #fff;
+            border-color: #818cf8;
+        }
+
+        /* 原版 Nginx 导航门户样式 1:1 还原 */
+        .portal-viewport {
+            background-color: #F8FAFC;
+            padding: 3rem 1.5rem;
+            min-height: 520px;
+        }
+        .portal-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        .portal-header h1 {
+            font-size: 2.6rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(90deg, #165DFF, #36D399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .portal-header p {
+            font-size: 1.15rem;
+            color: #64748B;
+            margin: 0;
+        }
+        .portal-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 1.5rem;
+            max-width: 1050px;
+            margin: 0 auto;
+        }
+        .portal-card {
+            background-color: #FFFFFF;
+            border-radius: 1rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem 1.5rem;
+            text-decoration: none;
+            color: #334155;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .portal-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s ease;
+        }
+        .portal-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+            background-color: #F1F5F9;
+        }
+        .portal-card:hover::before {
+            transform: scaleX(1);
+        }
+        .portal-card-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            transition: transform 0.3s ease;
+        }
+        .portal-card:hover .portal-card-icon {
+            transform: scale(1.1);
+        }
+        .portal-card.kidwall::before { background-color: #36D399; }
+        .portal-card.knowledge::before { background-color: #7C3AED; }
+        .portal-card.notes::before { background-color: #FF9F43; }
+        .portal-card.team::before { background-color: #165DFF; }
+
+        /* MkDocs Material 仿真外观 */
+        .mkdocs-header {
+            background-color: #3f51b5;
+            color: #fff;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+        .mkdocs-sidebar {
+            background: #f8fafc;
+            border-right: 1px solid #e2e8f0;
+            max-height: 680px;
+            overflow-y: auto;
+            padding: 14px;
+        }
+        .mkdocs-nav-item {
+            display: block;
+            width: 100%;
+            text-align: left;
+            border: none;
+            background: transparent;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 0.86rem;
+            color: #334155;
+            margin-bottom: 2px;
+            transition: all 0.15s;
+        }
+        .mkdocs-nav-item:hover {
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+        .mkdocs-nav-item.active {
+            background: #3f51b5;
+            color: #fff;
+            font-weight: 600;
+        }
+        .mkdocs-content {
+            padding: 24px 32px;
+            max-height: 680px;
+            overflow-y: auto;
+            line-height: 1.7;
+        }
+        .mkdocs-content h1, .mkdocs-content h2, .mkdocs-content h3 {
+            color: #1e293b;
+            margin-top: 1.2rem;
+            margin-bottom: 0.75rem;
+            font-weight: 700;
+        }
+        .mkdocs-content pre {
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 12px 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+        .mkdocs-content code {
+            background: rgba(99, 102, 241, 0.1);
+            color: #4338ca;
+            padding: 2px 5px;
+            border-radius: 4px;
+        }
+        .mkdocs-content pre code {
+            background: transparent;
+            color: inherit;
+            padding: 0;
+        }
+        .mkdocs-content table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+        }
+        .mkdocs-content table th, .mkdocs-content table td {
+            border: 1px solid #cbd5e1;
+            padding: 8px 12px;
+            font-size: 0.9rem;
+        }
+        .mkdocs-content table th {
+            background: #f1f5f9;
+        }
+        .qa-card {
+            background: #fff;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        .qa-card-header {
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 14px 20px;
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .qa-card-body { padding: 20px; }
+        pre.code-box {
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            max-height: 340px;
+            overflow: auto;
+        }
+    </style>
+</head>
+<body>
+
+<header class="archive-hero">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+            <div>
+                <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
+                    <span class="archive-badge"><i class="bi bi-layers me-1"></i>三合一工程化探索档案</span>
+                    <span class="archive-badge"><i class="bi bi-calendar3 me-1"></i>开发周期：2025-06-06 至 2025-07-11</span>
+                    <span class="archive-badge"><i class="bi bi-hdd-stack me-1"></i>Nginx 网关(80) + MkDocs(8001) + Radar API(5000)</span>
+                </div>
+                <h2 class="fw-bold mb-1">🏛️ my-portfolio — 个人项目总门户 · MkDocs 知识站 · 账单分类与 API 实验场</h2>
+                <p class="mb-0 text-light opacity-75 small">
+                    原路径：<code>/Users/jojo/my-portfolio</code> (408.5 MB → 核心仅 5.7 MB) ｜ GitHub：<code>git@github.com-personal:jjJollyCoder/myLearningNotes.git</code> (Commit: <code>6dfc683</code>)
+                </p>
+            </div>
+            <div class="text-end">
+                <a href="http://127.0.0.1:5002" target="_blank" class="btn btn-sm btn-warning fw-semibold shadow-sm">
+                    <i class="bi bi-box-arrow-up-right me-1"></i>打开实时 5002 整合服务
+                </a>
+                <div class="small text-light opacity-75 mt-1" style="font-size: 0.75rem;">
+                    ✨ 本单文件已内嵌全部 22 篇 MkDocs 笔记、门户首页与 Chart.js 图表，免端口永久可查
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="mode-switch-bar py-2">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <ul class="nav nav-pills gap-1" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#pane-visual" type="button" role="tab">
+                    <i class="bi bi-window-stack me-1"></i>① 原版三大视觉效果 (门户首页 + MkDocs 知识站 + Radar 图表)
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-qa" type="button" role="tab">
+                    <i class="bi bi-journal-text me-1"></i>② 项目深度复盘问答 (6大核心问题与 98.5% 瘦身拆解)
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-highlights" type="button" role="tab">
+                    <i class="bi bi-stars me-1"></i>③ 关键沉淀精华 (账单分类9天日志 + Nginx编排 + 半年进阶图)
+                </button>
+            </li>
+        </ul>
+        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2">
+            <i class="bi bi-shield-check me-1"></i>全量 22 篇 Markdown 笔记内嵌可搜索
+        </span>
+    </div>
+</div>
+
+<div class="container my-4">
+    <div class="tab-content">
+
+        <!-- ==================== PANE 1: 原版三大视觉效果 ==================== -->
+        <div class="tab-pane fade show active" id="pane-visual" role="tabpanel">
+            <div class="alert alert-indigo bg-white border shadow-sm d-flex align-items-center justify-content-between py-2 px-3 mb-3">
+                <div>
+                    <i class="bi bi-compass text-primary me-2"></i><strong>三合一视觉留存说明：</strong><code>my-portfolio</code> 包含三个独立前端界面。点击下方深色切换栏即可分别预览：<strong>① Nginx 个人项目入口导航页</strong>、<strong>② My Learning Notes (MkDocs Material 知识站全量 22 篇笔记)</strong>、<strong>③ API 子项目的 Radar 管理面板与 Chart.js 饼图/柱状图</strong>。
+                </div>
+            </div>
+
+            <div class="browser-mockup">
+                <div class="browser-toolbar">
+                    <div class="browser-dots">
+                        <span style="background:#ef4444;"></span>
+                        <span style="background:#f59e0b;"></span>
+                        <span style="background:#10b981;"></span>
+                    </div>
+                    <div class="browser-url">
+                        <span id="browser-url-bar">http://localhost:80/ (nginx-reverse-proxy -> nginx/html/index.html)</span>
+                        <span class="badge bg-indigo text-light" style="background:#4f46e5;font-size:0.7rem;">my-portfolio Snapshot</span>
+                    </div>
+                </div>
+
+                <!-- 三大子系统切换器 -->
+                <div class="subapp-switcher">
+                    <div class="d-flex flex-wrap gap-2">
+                        <button class="subapp-btn active" id="btn-sub-portal" onclick="switchSubApp('portal')">
+                            🧭 子系统 1：我的项目入口导航 (<code>nginx/html/index.html</code>)
+                        </button>
+                        <button class="subapp-btn" id="btn-sub-mkdocs" onclick="switchSubApp('mkdocs')">
+                            📚 子系统 2：My Learning Notes 知识站 (<code>MkDocs Material · 22篇全文</code>)
+                        </button>
+                        <button class="subapp-btn" id="btn-sub-radar" onclick="switchSubApp('radar')">
+                            🚀 子系统 3：Radar 管理面板与 Chart.js 可视化 (<code>API/templates/</code>)
+                        </button>
+                    </div>
+                    <span class="text-secondary small">2025年6月–7月 原版界面</span>
+                </div>
+
+                <!-- 子系统 1：Nginx 个人项目入口导航 -->
+                <div id="subapp-portal" class="subapp-view">
+                    <div class="portal-viewport">
+                        <header class="portal-header">
+                            <h1>我的项目入口导航</h1>
+                            <p>快速访问您的常用项目和工具（原版 <code>nginx/html/index.html</code> 1:1 渲染）</p>
+                        </header>
+                        <div class="portal-cards-grid">
+                            <div class="portal-card kidwall" onclick="alert('【原版 Nginx 路由 /kidwall/】\n反向代理至 container: kid-wall-app_v2 (Docsify 儿童启蒙学习墙，含 I like... / I can see... 句型卡)')">
+                                <div class="portal-card-icon">👶</div>
+                                <h3 class="fs-5 fw-semibold mb-2">孩子启蒙学习墙</h3>
+                                <p class="small text-secondary text-center mb-2">儿童教育资源与工具</p>
+                                <code class="small text-success">proxy_pass http://kid-wall-app/;</code>
+                            </div>
+
+                            <div class="portal-card knowledge" onclick="switchSubApp('mkdocs')">
+                                <div class="portal-card-icon">📚</div>
+                                <h3 class="fs-5 fw-semibold mb-2">个人知识库</h3>
+                                <p class="small text-secondary text-center mb-2">整理和管理您的知识 (点击进入 MkDocs)</p>
+                                <code class="small" style="color:#7C3AED;">proxy_pass :8000/ (点击立即查看)</code>
+                            </div>
+
+                            <div class="portal-card notes" onclick="switchSubApp('mkdocs'); selectArticleById('notes_my-python-reflection_md');">
+                                <div class="portal-card-icon">📝</div>
+                                <h3 class="fs-5 fw-semibold mb-2">笔记管理 & 成长反思</h3>
+                                <p class="small text-secondary text-center mb-2">创建、编辑和组织您的笔记</p>
+                                <code class="small text-warning">点击查看 1.9万字 Python 工程感悟</code>
+                            </div>
+
+                            <div class="portal-card team" style="opacity: 0.85; border: 1px dashed #94a3b8;" onclick="switchSubApp('radar')">
+                                <div class="portal-card-icon">👥</div>
+                                <h3 class="fs-5 fw-semibold mb-2">团队协作 & Radar 平台</h3>
+                                <p class="small text-secondary text-center mb-2">原版注释预留项 (/members & /radars)</p>
+                                <code class="small text-primary">点击查看 API/Radar 可视化面板</code>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 子系统 2：MkDocs 个人知识站 -->
+                <div id="subapp-mkdocs" class="subapp-view" style="display:none;">
+                    <div class="mkdocs-header">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-book-half fs-5"></i>
+                            <span class="fw-bold fs-5">My Learning Notes</span>
+                            <span class="badge bg-light text-dark ms-2">theme: material</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2" style="width: 320px;">
+                            <input type="text" id="mkdocsSearchInput" class="form-control form-control-sm" placeholder="🔍 搜索 22 篇笔记标题或正文关键词..." oninput="renderMkdocsSidebar()">
+                        </div>
+                    </div>
+                    <div class="row g-0">
+                        <div class="col-md-3 mkdocs-sidebar" id="mkdocsSidebarContainer"></div>
+                        <div class="col-md-9 mkdocs-content bg-white">
+                            <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+                                <span class="badge bg-indigo-subtle text-primary border" id="currentDocPathBadge">docs/index.md</span>
+                                <span class="small text-muted" id="currentDocSizeBadge"></span>
+                            </div>
+                            <div id="mkdocsArticleViewer"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 子系统 3：API/Radar 管理后台与 Chart.js 图表 -->
+                <div id="subapp-radar" class="subapp-view" style="display:none;">
+                    <nav class="navbar navbar-dark bg-dark px-4 py-2 d-flex justify-content-between">
+                        <span class="navbar-brand mb-0 h1">🚀 Radar 系统 (<code>API/templates/</code>)</span>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-sm btn-outline-light active" id="btn-radar-list" onclick="toggleRadarSubView('list')">📋 Radar 管理面板 (radar.html)</button>
+                            <button class="btn btn-sm btn-outline-info" id="btn-radar-charts" onclick="toggleRadarSubView('charts')">📊 Radar 数据可视化 (radar_charts.html)</button>
+                            <button class="btn btn-sm btn-outline-success" id="btn-radar-add" onclick="toggleRadarSubView('add')">➕ 添加 Radar 表单 (add_radar.html)</button>
+                        </div>
+                    </nav>
+
+                    <div class="p-4 bg-white" style="min-height: 520px;">
+                        <!-- Radar List View -->
+                        <div id="radar-sub-list">
+                            <h3 class="mb-4 text-dark">Radar 管理面板</h3>
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-4">
+                                    <input type="text" class="form-control" placeholder="关键词搜索（title / ID / domain）">
+                                </div>
+                                <div class="col-md-2">
+                                    <select class="form-select">
+                                        <option selected>状态：全部</option>
+                                        <option>Open</option>
+                                        <option>Closed</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <select class="form-select">
+                                        <option selected>Domain: 全部</option>
+                                        <option>Audio</option>
+                                        <option>Camera</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <button class="btn btn-primary w-100">🔍 查询</button>
+                                </div>
+                            </div>
+
+                            <div class="alert alert-info">
+                                总 Radar 数：<strong>25</strong> | Open: 14 | Closed: 8 | 处理中: 3
+                            </div>
+
+                            <div class="mb-3 d-flex gap-2">
+                                <button class="btn btn-success btn-sm" onclick="toggleRadarSubView('add')">➕ 新增 Radar</button>
+                                <button class="btn btn-outline-secondary btn-sm">⬇️ 导出 CSV</button>
+                                <button class="btn btn-outline-primary btn-sm" onclick="toggleRadarSubView('charts')">📊 查看 Chart.js 图表</button>
+                            </div>
+
+                            <table class="table table-bordered table-hover table-striped align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Domain</th><th>Owner</th><th>Suite Case ID</th>
+                                        <th>Suite Case Title</th><th>Radar ID</th><th>Status</th><th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Audio</td><td>Alice</td><td>TC1234</td>
+                                        <td>Verify Siri Audio Input</td><td>RD5678</td>
+                                        <td><span class="badge bg-success">Open</span></td>
+                                        <td><button class="btn btn-sm btn-outline-info">查看</button></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Camera</td><td>Bob</td><td>TC4567</td>
+                                        <td>Lens test failed</td><td>RD1234</td>
+                                        <td><span class="badge bg-secondary">Closed</span></td>
+                                        <td><button class="btn btn-sm btn-outline-info">查看</button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Radar Charts View -->
+                        <div id="radar-sub-charts" style="display:none;">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h3 class="mb-0">📊 Radar 数据可视化 (原版 Chart.js 饼图 + 柱状图)</h3>
+                                <span class="badge bg-primary">源自 API/templates/radar_charts.html</span>
+                            </div>
+                            <div class="row align-items-center">
+                                <div class="col-md-5 offset-md-1">
+                                    <div class="card p-3 shadow-sm border-0">
+                                        <h6 class="text-center text-secondary mb-3">Radar 状态分布 (Pie Chart)</h6>
+                                        <canvas id="statusChartCanvas" style="max-height:280px;"></canvas>
+                                    </div>
+                                </div>
+                                <div class="col-md-5">
+                                    <div class="card p-3 shadow-sm border-0">
+                                        <h6 class="text-center text-secondary mb-3">各 Domain Radar 数量 (Bar Chart)</h6>
+                                        <canvas id="domainChartCanvas" style="max-height:280px;"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Radar Add View -->
+                        <div id="radar-sub-add" style="display:none;">
+                            <h3 class="mb-4">➕ 添加 Radar (原版 <code>add_radar.html</code>)</h3>
+                            <div class="row g-3">
+                                <div class="col-md-6"><label class="form-label">Domain</label><input type="text" class="form-control" value="Audio"></div>
+                                <div class="col-md-6"><label class="form-label">Owner</label><input type="text" class="form-control" value="Jojo"></div>
+                                <div class="col-md-6"><label class="form-label">Suite Case ID</label><input type="text" class="form-control" value="TC8890"></div>
+                                <div class="col-md-6"><label class="form-label">Suite Case Title</label><input type="text" class="form-control" value="Siri Voice Trigger Stress Test"></div>
+                                <div class="col-md-6"><label class="form-label">Radar ID</label><input type="text" class="form-control" value="130952052"></div>
+                                <div class="col-md-6"><label class="form-label">Radar 状态</label><select class="form-select"><option>Open</option><option>Closed</option><option>WIP</option></select></div>
+                            </div>
+                            <button class="btn btn-primary mt-4" onclick="toggleRadarSubView('list')">返回列表</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ==================== PANE 2: 项目深度复盘问答 ==================== -->
+        <div class="tab-pane fade" id="pane-qa" role="tabpanel">
+            <div class="row">
+                <div class="col-lg-6">
+                    <div class="qa-card">
+                        <div class="qa-card-header">
+                            <span>📌 Q1：这是个什么项目？当时做了什么研究？</span>
+                            <span class="badge bg-primary">三合一总门户</span>
+                        </div>
+                        <div class="qa-card-body">
+                            <p>这是你在 <strong>2025年6月6日 — 7月11日</strong> 期间打造的 <strong>「个人项目总门户 + MkDocs 技术知识站 + 账单分类与 Radar API 实验场」</strong>。</p>
+                            <ul class="mb-0">
+                                <li class="mb-2"><strong>统一门户网关 (<code>nginx/</code> + <code>docker-compose.yml</code>)：</strong>你设计了一个响应式卡片门户，用 Nginx 反向代理将「孩子启蒙学习墙 (<code>/kidwall/</code>)」、「个人知识库 (<code>/knowledge/</code>)」、「团队平台 (<code>/members</code>)」整合在 <code>localhost:80</code> 下。</li>
+                                <li class="mb-2"><strong>个人技术笔记站 (<code>myLearningNotes/</code>)：</strong>基于 <code>mkdocs-material</code> 搭建了 7 大分类共 22 篇笔记，并配好了 GitHub Actions 自动发布到 GitHub Pages。</li>
+                                <li><strong>Radar API 与图表探索 (<code>API/</code>)：</strong>尝试用 <code>Bearer Token</code> 调取 Radar 接口，并用 <code>Chart.js</code> 实现了状态饼图与 Domain 柱状图。</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="qa-card">
+                        <div class="qa-card-header">
+                            <span>⏸️ Q2：为什么在 2025-07-11 搁置了？对后续有什么意义？</span>
+                            <span class="badge bg-warning text-dark">演进脉络</span>
+                        </div>
+                        <div class="qa-card-body">
+                            <p class="mb-2"><strong>搁置原因：</strong></p>
+                            <ol class="mb-3">
+                                <li><strong>Docker + Nginx 反代在本地偏重：</strong>日常看笔记或改页面还要启动多个容器、处理子路径 Rewrite 静态资源问题，不如直接用本地 Markdown 目录（<code>myKnowledge</code>）+ 独立 HTML 看板轻快；</li>
+                                <li><strong>账单分类研究升级：</strong>你在 7月3日–11日 深入研究了支付宝/微信账单自动分类后，后续将其升级为了更体系化的 FMS 财务系统。</li>
+                            </ol>
+                            <p class="mb-0 text-primary fw-semibold">
+                                🌟 <strong>来时路意义：</strong>如果说 <code>myFlaskProject</code> 让你学会了“用代码写页面”，那么 <code>my-portfolio</code> 就让你完成了<strong>“从写单脚本到系统架构工程化（Nginx 反代、Docker 编排、CI/CD 自动部署、配置驱动解耦）”</strong>的关键跨越！
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="qa-card">
+                        <div class="qa-card-header">
+                            <span>☁️ Q3：GitHub 备份状态如何？有哪些未同步项？</span>
+                            <span class="badge bg-info text-dark">备份核查</span>
+                        </div>
+                        <div class="qa-card-body">
+                            <ul class="mb-0">
+                                <li class="mb-2">✅ <strong>子目录 <code>myLearningNotes/</code> 已 100% 同步：</strong>对应个人仓库 <code>git@github.com-personal:jjJollyCoder/myLearningNotes.git</code>（最新 Commit <code>6dfc683</code>，且包含 <code>gh-pages</code> 线上分支）。</li>
+                                <li>⚠️ <strong>外层目录 <code>my-portfolio/</code> 原先未备份上云：</strong>外层的 <code>nginx/</code>（门户导航页与反代配置）、<code>docker-compose.yml</code> 和 <code>API/</code>（Radar 面板与 Chart.js 图表）原先只在一个空的 <code>git init</code> 壳子里，现已全部纳入本次归档与 GitHub 备份！</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="qa-card">
+                        <div class="qa-card-header">
+                            <span>🧹 Q4：为什么占了 408.5 MB？98.5% 都是什么？</span>
+                            <span class="badge bg-success">408.5M → 5.7M</span>
+                        </div>
+                        <div class="qa-card-body">
+                            <table class="table table-sm table-bordered mb-0 small">
+                                <thead class="table-light">
+                                    <tr><th>子路径</th><th>体积</th><th>占比</th><th>说明</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td><code>venv/</code> (外层虚拟环境)</td><td class="text-danger fw-bold">199.6 MB</td><td>48.9%</td><td>❌ 可随时重建的 Python 依赖包</td></tr>
+                                    <tr><td><code>myLearningNotes/venv/</code></td><td class="text-danger fw-bold">135.7 MB</td><td>33.2%</td><td>❌ MkDocs 虚拟环境依赖</td></tr>
+                                    <tr><td><code>myLearningNotes.zip</code></td><td class="text-danger fw-bold">47.3 MB</td><td>11.6%</td><td>❌ 把上面 135M venv 一起打进去的重复压缩包</td></tr>
+                                    <tr><td><code>API/venv/</code></td><td class="text-danger fw-bold">20.2 MB</td><td>4.9%</td><td>❌ 第三个重复虚拟环境</td></tr>
+                                    <tr class="table-success"><td><strong>核心代码 + 22篇笔记 + 门户页</strong></td><td class="text-success fw-bold">5.7 MB</td><td><strong>1.4%</strong></td><td>✅ <strong>已 100% 提取保留至知识库与本视觉档案</strong></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== PANE 3: 关键沉淀精华 ==================== -->
+        <div class="tab-pane fade" id="pane-highlights" role="tabpanel">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="qa-card">
+                        <div class="qa-card-header">
+                            <span>💳 精华沉淀一：支付宝/微信账单分类器 9 天攻关要点 (<code>debug.md</code>)</span>
+                        </div>
+                        <div class="qa-card-body small">
+                            <ul>
+                                <li class="mb-2"><strong>CSV 表头跳过行数规律：</strong>支付宝导出 CSV 前 <strong>24 行</strong> 为非数据说明；微信账单 CSV 前 <strong>16 行</strong> 为汇总头，需用 <code>skiprows</code> 定向跳过并处理编码。</li>
+                                <li class="mb-2"><strong>配置与代码解耦：</strong>摒弃硬编码 <code>if-else</code>，设计外部 <code>rules_alipay.json</code>，建立「平台 (<code>source</code>) + 优先规则 → 次级规则」匹配引擎。</li>
+                                <li class="mb-2"><strong>微信转账痛点突破：</strong>微信大量交易显示为“转账”，必须结合<strong>「备注关键词分词 + 转账方向 + 退款标记」</strong>才能准确区分拼车、餐饮或人情往来。</li>
+                                <li class="mb-0"><strong>三阶段演进规划：</strong>① 人工标注+脚本 VLOOKUP → ② 关键词标准字典资产库 → ③ 引入 LLM 语义理解辅助分类。</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="qa-card">
+                        <div class="qa-card-header">
+                            <span>⚙️ 精华沉淀二：Nginx 多容器反向代理与 Docker 编排</span>
+                        </div>
+                        <div class="qa-card-body">
+                            <pre class="code-box mb-0"># version: &quot;3.8&quot;
+
+services:
+  kid-wall-app:
+    image : nginx:alpine
+    container_name: kid-wall-app_v2
+    # build:
+    #   context: ./kid-theme-learning
+    # ports:
+    #   - &quot;3001:3000&quot;
+    volumes:
+      - ./kid-theme-learning:/usr/share/nginx/html
+    networks:
+      - mynet
+
+  # myflaskproject:
+  #   container_name: compassionate_johnson_v2
+  #   build:
+  #     context: ./myflaskproject
+  #   image: python:3.11-slim  # 不 build，直接用官方 Python 镜像
+  #   working_dir: /app
+  #   command: &gt;
+  #     sh -c &quot;pip install --no-cache-dir -r requirements.txt &amp;&amp; python run.py&quot;
+
+  #   ports:
+  #     - &quot;5001:5001&quot;
+  #   volumes:
+  #     - ./myflaskproject:/app   # 本地代码挂载到容器 /app 目录，支持热更新
+  #   networks:
+  #     - mynet
+    
+  #   environment:
+  #     - FLASK_ENV=development
+
+  mkdocs:
+    container_name: mylearningnotes-mkdocs-1_v2
+    build:
+      context: ./mylearningnotes
+    ports:
+      - &quot;8001:8000&quot;
+    networks:
+      - mynet
+
+  nginx:
+    image: nginx:latest
+    container_name: nginx-reverse-proxy
+    ports:
+      - &quot;80:80&quot;
+    volumes:
+      - ./nginx/html:/usr/share/nginx/html
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - kid-wall-app
+      # - myflaskproject
+      - mkdocs
+    networks:
+      - mynet
+
+networks:
+  mynet:
+    driver: bridge
+
+
+# --- nginx/default.conf ---
+server {
+    listen 80;
+    server_name localhost;
+
+    # 首页导航页
+    location / {
+        root /usr/share/nginx/html;
+        index index.html;
+        try_files $uri $uri/ =404;
+    }
+
+
+    # 每个项目的反向代理
+    location /kidwall/ {
+        # proxy_pass http://kid-wall-app_v2:3000/;
+        proxy_pass http://kid-wall-app/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_redirect off;
+    }
+
+    # location /members/ {
+    #     # rewrite ^/photos(/.*)$ $1 break;  # 把 /photos 前缀去掉
+    #     proxy_pass http://compassionate_johnson_v2:5001/;
+    #     proxy_set_header Host $host;
+    #     # proxy_set_header X-Real-IP $remote_addr;
+    #     proxy_set_header X-Real-IP $remote_addr;
+    #     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    #     proxy_redirect off;
+    # }
+
+    location /knowledge/ {
+        rewrite ^/knowledge(/.*)$ $1 break;
+        proxy_pass http://mylearningnotes-mkdocs-1_v2:8000/;
+        proxy_set_header Host $host;
+         proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_redirect off;
+        # proxy_set_header X-Real-IP $remote_addr;
+        # proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        #  # 添加这行，让后端认为自己就是在 /knowledge 路径下运行
+        # proxy_set_header X-Script-Name /knowledge;
+    }
+}
+</pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const ARTICLES = [{"id": "index_md", "category": "首页与变更", "rel_path": "index.md", "title": "首页简介", "size_kb": 0.2, "content": "# 首页简介\n\n涵盖领域：\n- API 调用与验证机制\n- 自动化 flaky 测试排查\n- Flask 项目开发与数据库操作\n- 支付宝/微信账单分类器训练\n- 技术成长反思与总结"}, {"id": "change-log_md", "category": "首页与变更", "rel_path": "change-log.md", "title": "更新日志", "size_kb": 0.3, "content": "\n# 更新日志\n\n## [0.1.0] - 2025-06-09\n\n### 新增\n- 初始化项目文档结构\n- 添加 Flask 基础、数据库 API、Bootstrap 笔记\n- 集成 Mermaid 图示例\n- GitHub Pages 部署案例文档\n\n## [0.2.0] - 计划中\n- 添加 CI/CD 自动部署指南\n- Docker 部署文档\n- ORM 和虚拟环境配置指南\n````\n\n\n"}, {"id": "setup_git-accounts-ssh_md", "category": "环境配置 (setup)", "rel_path": "setup/git-accounts-ssh.md", "title": "🧩 Git 多账号配置指南（工作账号 + 个人账号，含 SSH key 与 hook 设置）", "size_kb": 4.6, "content": "\n# 🧩 Git 多账号配置指南（工作账号 + 个人账号，含 SSH key 与 hook 设置）\n\n> 本指南用于实现在本地分离管理多个 Git 身份（如工作 / 个人），防止提交混用账号或签名失败。\n\n---\n\n## ✅ 总览任务清单\n\n| 步骤 | 目标                          | 状态 |\n| -- | --------------------------- | -- |\n| 1  | 取消所有 Git 全局配置（慎重）           | ✅  |\n| 2  | 设置每个项目的 Git 用户名和邮箱          | ✅  |\n| 3  | SSH key 分离管理（工作 & 个人）       | ✅  |\n| 4  | 设置 SSH config 支持多个 Host     | ✅  |\n| 5  | 修改 Git remote 使用不同 Host     | ✅  |\n| 6  | 工作项目启用 ac-sign hook，个人项目不启用 | ✅  |\n| 7  | 验证项目身份、远程连接、hook 是否生效       | ✅  |\n\n---\n\n## 🔧 第一步：清除全局 Git 配置（可选）\n\n> 防止全局配置污染项目设置，推荐仅在有明确需求时进行。\n\n### 查看全局配置\n\n```bash\ngit config --global --list\n```\n\n### 清除方式\n\n**方式一（慎重）**：删除 `.gitconfig`\n\n```bash\nrm ~/.gitconfig\n```\n\n**方式二（推荐）**：逐项取消\n\n```bash\ngit config --global --unset user.name\ngit config --global --unset user.email\ngit config --global --unset core.hooksPath\n```\n\n---\n\n## 👤 第二步：设置每个项目的用户名和邮箱\n\n在每个项目根目录执行：\n\n```bash\n# 工作项目\ngit config user.name \"Your Work Name\"\ngit config user.email \"yourname@company.com\"\n\n# 个人项目\ngit config user.name \"Your Personal Name\"\ngit config user.email \"you@gmail.com\"\n```\n\n验证：\n\n```bash\ngit config user.name\ngit config user.email\n```\n\n---\n\n## 🔑 第三步：生成两套 SSH Key\n\n```bash\n# 工作账户\nssh-keygen -t ed25519 -C \"yourname@company.com\" -f ~/.ssh/id_ed25519_work\n\n# 个人账户\nssh-keygen -t ed25519 -C \"you@gmail.com\" -f ~/.ssh/id_ed25519_personal\n```\n\n---\n\n## 🗂️ 第四步：编辑 SSH config 文件\n\n```bash\nnano ~/.ssh/config\n```\n\n配置示例：\n\n```ssh\n# 工作账号\nHost github.com-work\n  HostName github.com\n  User git\n  IdentityFile ~/.ssh/id_ed25519_work\n  IdentitiesOnly yes\n\n# 个人账号\nHost github.com-personal\n  HostName github.com\n  User git\n  IdentityFile ~/.ssh/id_ed25519_personal\n  IdentitiesOnly yes\n```\n\n---\n\n## 🌐 第五步：修改项目 remote 地址\n\n进入项目目录，设置为对应 host：\n\n```bash\n# 工作项目\ngit remote set-url origin git@github.com-work:yourcompany/repo.git\n\n# 个人项目\ngit remote set-url origin git@github.com-personal:yourusername/yourrepo.git\n```\n\n---\n\n## 🔐 第六步：配置 hook（如 ac-sign）\n\n### 工作项目启用：\n\n```bash\ngit config core.hooksPath ~/.git-hooks/ac-sign\n```\n\n### 个人项目禁用：\n\n```bash\n# 方式一\ngit config --unset core.hooksPath\n\n# 方式二（推荐）\nmkdir -p ~/.git-hooks/empty\ngit config core.hooksPath ~/.git-hooks/empty\n```\n\n---\n\n## ✅ 第七步：验证所有配置是否生效\n\n| 验证内容            | 指令                                                              |\n| --------------- | --------------------------------------------------------------- |\n| 当前项目用户名与邮箱      | `git config user.name && git config user.email`                 |\n| 是否启用 hook       | `git config core.hooksPath`                                     |\n| 当前使用的 SSH Host  | `git remote -v`                                                 |\n| SSH 是否连接成功      | `ssh -T git@github.com-work` 和 `ssh -T git@github.com-personal` |\n| 提交是否触发 hook（工作） | 正常提交一次，查看是否触发签名                                                 |\n\n---\n\n## 🔍 快捷脚本查看当前 Git 状态\n\n```bash\necho \"Remote URL:\"\ngit remote -v\n\necho \"User Info:\"\ngit config user.name\ngit config user.email\n\necho \"Hook Path:\"\ngit config core.hooksPath\n\necho \"SSH Host Match:\"\ngrep Host ~/.ssh/config | grep $(git remote -v | head -1 | awk '{print $2}' | cut -d: -f1)\n```\n\n---\n\n## 🧪 提交测试\n\n```bash\ngit add .\ngit commit -m \"Test commit\"\ngit push origin main\n```\n\n> 工作项目应触发 `ac-sign`，个人项目不应有 hook 执行。\n\n---\n\n## 💡 Bonus 建议\n\n* 编写 shell 脚本一键切换账号\n* 使用 `.git/info/exclude` 屏蔽非版本文件\n* 使用 SSH `IdentitiesOnly yes` 避免 agent 自动选择错误 key\n\n---\n## 💡 查看本地.ssh/config\n\n```bash\ncat ~/.ssh/config\n```\n本地示例：\n\n```ssh\n# 工作账号\nHost github.com-work\n  HostName github.company.com\n  User git\n  IdentityFile ~/.ssh/id_rsa\n  IdentitiesOnly yes\n\n# 个人账号\nHost github.com-personal\n  HostName github.com\n  User git\n  IdentityFile ~/.ssh/id_ed25519_personal\n  IdentitiesOnly yes\n```"}, {"id": "setup_vscode_md", "category": "环境配置 (setup)", "rel_path": "setup/vscode.md", "title": "🧠 VS Code + Python 开发环境配置指南 From 0 to 1", "size_kb": 5.9, "content": "## 🧠 VS Code + Python 开发环境配置指南 From 0 to 1\n\n> 一份系统的 VS Code + Python 环境配置笔记，适合自学、查阅、复习、面试讲解。\n\n---\n\n### 📌 目录\n\n1. [基础安装场景](#基础安装场景)\n2. [VS Code 常见提示说明](#vscode-常见提示说明)\n3. [虚拟环境管理](#虚拟环境管理)\n4. [常见开发问题与解决方法](#常见开发问题与解决方法)\n5. [常见 VS Code 设置优化](#常见-vs-code-设置优化)\n6. [Python 项目结构建议](#python-项目结构建议)\n7. [面试/答辩可讲亮点](#面试答辩可讲亮点)\n\n---\n\n### ✅ 基础安装场景\n\n#### 📦 1. 安装 Python 解释器（以 Mac 为例）\n\n```bash\nbrew install python\n```\n\n或去官网下载：[https://www.python.org/downloads/mac-osx/](https://www.python.org/downloads/mac-osx/)\n\n**安装时注意：**\n\n* 确保 `python3` 和 `pip3` 可用\n* `python` 可能仍指向系统自带版本，需确认路径：`which python3`\n\n#### 🧩 2. 安装 VS Code 和 Python 插件\n\n* 下载 VS Code：[https://code.visualstudio.com/](https://code.visualstudio.com/)\n* 打开 VS Code → 左侧扩展（⇧ + ⌘ + X）→ 搜索并安装：\n\n  * ✅ `Python`（by Microsoft）\n  * ✅ 推荐：`Pylance`（类型提示 + 智能补全）\n  * ✅ 推荐：`Jupyter`（支持 `.ipynb`）\n\n#### 🛠 3. 配置 Python 解释器\n\n在 VS Code 命令面板选择解释器：\n\n```\n⇧ + ⌘ + P → Python: Select Interpreter\n```\n\n选择正确的 `python3` 路径（或虚拟环境路径）。\n\n---\n\n### 📝 VSCode 常见提示说明\n\n| 提示                                                         | 原因                         | 应对                         |\n| ---------------------------------------------------------- | -------------------------- | -------------------------- |\n| `Do you want to install the recommended Python extension?` | VS Code 识别到 Python 文件但未装插件 | 点“Install”或手动装             |\n| `Select Python interpreter`                                | 当前工作区未设置解释器                | 选择系统/虚拟环境                  |\n| `Linter not installed`                                     | 代码检查工具未配置                  | 安装并设置，如 `flake8`, `pylint` |\n\n---\n\n### 🧪 虚拟环境管理\n\n#### 1. 为什么需要虚拟环境？\n\n* 每个项目使用独立 Python 版本和依赖\n* 避免系统环境污染\n* 可复现、方便部署，配合 requirements.txt 使用\n* 行业标准，便于团队协作\n\n#### 2. 创建虚拟环境（推荐使用 `venv`）\n\n```bash\n# 创建 venv\npython3 -m venv venv\n\n# 激活 (Mac/Linux)\nsource venv/bin/activate\n\n# 激活 (Windows)\nvenv\\Scripts\\activate\n\n# 安装依赖\npip install -r requirements.txt\n\n# 导出依赖\npip freeze > requirements.txt\n```\n\n#### 3. VS Code 配置虚拟环境\n\n* 创建或打开 `.vscode/settings.json`：\n\n```json\n{\n  \"python.pythonPath\": \"venv/bin/python\"\n}\n```\n\n* 或使用 `Python: Select Interpreter` 自动识别\n\n#### 4. 快速生成依赖列表\n\n```bash\npip freeze > requirements.txt\n```\n\n---\n\n### 🧯 常见开发问题与解决方法\n\n| 问题                              | 原因             | 解决方法                                                                    |\n| ------------------------------- | -------------- | ----------------------------------------------------------------------- |\n| VS Code 无法识别虚拟环境                | 没有选择虚拟环境作为解释器  | 手动选择 `.venv/bin/python`                                                 |\n| pip 安装慢                         | 默认源在国外         | 使用国内源，例如清华：`pip install -i https://pypi.tuna.tsinghua.edu.cn/simple 包名` |\n| VS Code 提示“ModuleNotFoundError” | 虚拟环境未激活或未选对解释器 | 激活虚拟环境或切换解释器                                                            |\n\n---\n\n### 🧰 常见 VS Code 设置优化\n\n#### 1. 自动格式化工具（推荐 black）\n\n```bash\npip install black\n```\n\n```jsonc\n// .vscode/settings.json\n{\n  \"python.formatting.provider\": \"black\",\n  \"editor.formatOnSave\": true\n}\n```\n\n#### 2. Linter 设置（推荐 flake8）\n\n```bash\npip install flake8\n```\n\n```jsonc\n{\n  \"python.linting.flake8Enabled\": true,\n  \"python.linting.enabled\": true\n}\n```\n\n#### 3. Jupyter Notebook 支持\n\n* 安装插件 `Jupyter`\n* 项目中可以直接运行 `.ipynb` 文件\n* 虚拟环境中需安装 `ipykernel`：\n\n```bash\npip install ipykernel\n```\n\n---\n\n### 📁 Python 项目结构建议\n\n```text\nmy_project/\n│\n├── venv/                  # 虚拟环境\n├── .vscode/               # VS Code 配置\n│   └── settings.json\n├── src/                   # 源代码目录\n│   └── main.py\n├── tests/                 # 测试目录\n│   └── test_main.py\n├── requirements.txt       # 项目依赖\n└── README.md              # 项目说明\n```\n\n---\n\n### 💡 面试/答辩可讲亮点\n\n1. **虚拟环境管理经验**：能讲清楚为什么用 venv，怎么管理不同项目依赖。\n2. **VS Code 配置细节**：熟练配置解释器、插件、格式化工具。\n3. **开发环境隔离**：避免依赖冲突，能快速部署新机器开发环境。\n4. **项目结构合理**：代码、测试、依赖分离清晰。\n5. **自动化与规范**：如使用 `black`、`flake8` 保证代码一致性。\n\n---\n\n### 📚 推荐工具与命令速查\n\n| 工具     | 命令/作用                                    |\n| ------ | ---------------------------------------- |\n| 创建虚拟环境 | `python3 -m venv venv`                   |\n| 激活虚拟环境 | `source venv/bin/activate`               |\n| 安装依赖   | `pip install xxx`                        |\n| 保存依赖   | `pip freeze > requirements.txt`          |\n| 安装插件   | VS Code 左侧扩展搜索安装                         |\n| 切换解释器  | `⇧ + ⌘ + P` → Python: Select Interpreter |\n\n\n"}, {"id": "setup_python-virtualenv_md", "category": "环境配置 (setup)", "rel_path": "setup/python-virtualenv.md", "title": "Python 虚拟环境配置指南", "size_kb": 0.5, "content": "\n# Python 虚拟环境配置指南\n\n为了保持项目依赖隔离，推荐为每个项目使用独立的虚拟环境。\n\n## 创建虚拟环境\n\n```bash\npython3 -m venv venv\n````\n\n## 激活虚拟环境\n\n* macOS / Linux:\n\n```bash\nsource venv/bin/activate\n```\n\n* Windows:\n\n```bash\nvenv\\Scripts\\activate\n```\n\n## 安装依赖\n\n```bash\npip install -r requirements.txt\n```\n\n## 退出虚拟环境\n\n```bash\ndeactivate\n```\n\n## 提示\n\n* 建议使用 `.gitignore` 忽略虚拟环境文件夹：\n\n  ```\n  venv/\n  ```\n"}, {"id": "setup_environment_md", "category": "环境配置 (setup)", "rel_path": "setup/environment.md", "title": "本地开发环境搭建指南（macOS/Linux）", "size_kb": 2.9, "content": "# 本地开发环境搭建指南（macOS/Linux）\n\n## ✅ 1. Git 安装与配置\n\n### 安装 Git（macOS）\n\n```bash\nbrew install git\n````\n\n### 基本配置\n\n```bash\ngit config --global user.name \"Your Name\"\ngit config --global user.email \"you@example.com\"\n```\n\n### 可选：添加 alias 快捷命令\n\n```bash\ngit config --global alias.co checkout\ngit config --global alias.br branch\ngit config --global alias.cm \"commit -m\"\ngit config --global alias.st status\n```\n\n### 检查版本\n\n```bash\ngit --version\n```\n\n---\n\n## 🐍 2. Python 安装与版本管理\n\n推荐使用 [pyenv](https://github.com/pyenv/pyenv) 管理多版本 Python。\n\n### 安装 pyenv（macOS）\n\n```bash\nbrew install pyenv\n```\n\n添加到 shell 配置文件：\n\n```bash\necho 'export PYENV_ROOT=\"$HOME/.pyenv\"' >> ~/.zshrc\necho 'export PATH=\"$PYENV_ROOT/bin:$PATH\"' >> ~/.zshrc\necho 'eval \"$(pyenv init --path)\"' >> ~/.zshrc\nsource ~/.zshrc\n```\n\n### 安装指定版本 Python\n\n```bash\npyenv install 3.11.8\npyenv global 3.11.8\n```\n\n---\n\n## 🧪 3. Python 虚拟环境（venv）\n\n推荐每个项目使用虚拟环境隔离依赖。\n\n```bash\npython3 -m venv venv         # 创建虚拟环境\nsource venv/bin/activate     # 激活虚拟环境\ndeactivate                   # 退出虚拟环境\n```\n\n激活后安装依赖：\n\n```bash\npip install -r requirements.txt\n```\n\n---\n\n## 🛠 4. VSCode 配置\n\n### 安装 VSCode\n\n* 官网下载：[https://code.visualstudio.com/](https://code.visualstudio.com/)\n\n### 推荐插件（扩展）\n\n* Python（Microsoft）\n* Markdown All in One\n* GitLens\n* Docker\n* Prettier\n* Markdown Preview Enhanced\n\n### 打开当前目录\n\n```bash\ncode .\n```\n\n---\n\n## 🔐 5. SSH 配置与 Git 多账户\n\n### 生成 SSH 密钥\n\n```bash\nssh-keygen -t rsa -C \"your@email.com\" -f ~/.ssh/id_rsa_personal\n```\n\n### 添加 SSH 配置文件（\\~/.ssh/config）\n\n```bash\nHost github-personal\n  HostName github.com\n  User git\n  IdentityFile ~/.ssh/id_rsa_personal\n\nHost github-work\n  HostName github.com\n  User git\n  IdentityFile ~/.ssh/id_rsa_work\n```\n\n### 测试连接\n\n```bash\nssh -T git@github-personal\n```\n\n---\n\n## 📦 6. 常用工具建议安装\n\n| 工具名     | 安装方式                  | 用途说明          |\n| ------- | --------------------- | ------------- |\n| tree    | `brew install tree`   | 查看目录结构        |\n| jq      | `brew install jq`     | JSON 解析利器     |\n| httpie  | `brew install httpie` | 替代 curl 的测试工具 |\n| Docker  | 官网下载                  | 容器化部署         |\n| Node.js | `brew install node`   | JS/前端工具链支持    |\n\n---\n\n## 📁 目录结构示例\n\n```bash\nmyLearningNotes/\n├── venv/\n├── requirements.txt\n├── mkdocs.yml\n└── docs/\n    └── setup/\n        └── environment.md\n```\n\n---\n\n## 🧠 备注与习惯\n\n* 每次新设备配置都从此文件开始复用\n* 自己新增的 alias、PATH 设置建议写入 `.zshrc` 并在此记录\n* 有条件可制作 `.dotfiles` 仓库存放个人配置\n\n\n"}, {"id": "command-notes_git_md", "category": "常用命令笔记 (command-notes)", "rel_path": "command-notes/git.md", "title": "Git 命令 + 配置", "size_kb": 3.5, "content": "# Git 命令 + 配置\n\n## 📌 常用命令速查\n\n```bash\ngit init                        # 初始化仓库\ngit clone <url>                # 克隆远程仓库\ngit status                     # 查看当前状态\ngit add .                      # 添加所有更改\ngit commit -m \"message\"        # 提交更改\ngit pull                       # 拉取远程更改\ngit push                       # 推送本地更改\n````\n\n---\n\n## 🛠️ 全局配置与别名\n\n```bash\ngit config --global user.name \"Your Name\"\ngit config --global user.email \"your@email.com\"\ngit config --global core.editor \"code --wait\"        # 使用 VSCode 打开 commit 编辑器\ngit config --global color.ui auto                    # 启用颜色\n\n# 添加常用 alias\ngit config --global alias.co checkout\ngit config --global alias.br branch\ngit config --global alias.cm \"commit -m\"\ngit config --global alias.st status\n```\n\n---\n\n## 🔐 Git 与 SSH 多账户配置\n\n```bash\n# 生成两个 ssh key\nssh-keygen -t rsa -C \"personal@email.com\" -f ~/.ssh/id_rsa_personal\nssh-keygen -t rsa -C \"work@email.com\" -f ~/.ssh/id_rsa_work\n\n# ~/.ssh/config 示例\nHost github-personal\n  HostName github.com\n  User git\n  IdentityFile ~/.ssh/id_rsa_personal\n\nHost github-work\n  HostName github.com\n  User git\n  IdentityFile ~/.ssh/id_rsa_work\n```\n\n```bash\n# 设置不同项目使用不同账户\ngit remote set-url origin git@github-work:yourname/repo.git\n```\n\n---\n\n## 🌱 分支管理\n\n```bash\ngit branch                        # 查看本地分支\ngit branch -r                     # 查看远程分支\ngit checkout -b new-feature       # 新建并切换分支\ngit switch main                   # 切换分支（新命令）\ngit branch -d feature             # 删除本地分支\ngit push origin --delete feature # 删除远程分支\n```\n\n---\n\n## 🚚 提交管理与回滚\n\n```bash\ngit add -A                            # 添加所有修改（包括删除）\ngit commit --amend                    # 修改上一次 commit\ngit reset --soft HEAD~1              # 撤销 commit 保留修改\ngit reset --hard HEAD~1              # 强制撤销 commit 且不保留修改\ngit checkout -- <file>               # 丢弃本地文件修改\ngit revert <commit_id>               # 撤销某次提交（生成一个新提交）\n```\n\n---\n\n## 🚀 本地与远程\n\n```bash\ngit remote -v\ngit remote add origin git@github.com:user/repo.git\ngit push -u origin main         # 第一次 push 设置 upstream\ngit fetch                      # 拉取但不 merge\ngit pull --rebase              # 拉取后采用 rebase 模式（推荐）\n```\n\n---\n\n## 🔍 查看日志和历史\n\n```bash\ngit log --oneline --graph --decorate --all\ngit log -p filename             # 查看文件改动历史\ngit diff                       # 查看尚未提交的改动\ngit blame filename             # 追踪每行的作者\ngit reflog                     # 查看 HEAD 的历史（误删时可找回）\n```\n\n---\n\n## 🧹 忽略与清理\n\n```bash\n# .gitignore 示例\n__pycache__/\n*.log\n.env\n\ngit clean -fd                  # 删除未追踪的文件和文件夹（慎用）\ngit clean -n                   # 先预览再执行\n```\n\n---\n\n## 🧠 常见问题记录\n\n* ❌ 拉取代码报错：`Permission denied (publickey)`\n  🔧 检查 `.ssh/config` 是否正确绑定对应仓库域名\n\n* ❌ `.gitignore` 无效\n  🔧 文件已被追踪，需执行：\n\n  ```bash\n  git rm -r --cached .\n  git add .\n  git commit -m \"fix .gitignore\"\n  ```\n\n* ❌ 多账户切换时总是用错 ssh key\n  🔧 确保你用了正确的 Host，比如：`git@github-work:xxx.git`\n\n---\n\n"}, {"id": "command-notes_python_md", "category": "常用命令笔记 (command-notes)", "rel_path": "command-notes/python.md", "title": "Python 命令 + 虚拟环境 + pip配置", "size_kb": 2.6, "content": "# Python 命令 + 虚拟环境 + pip配置\n\n## 📦 安装与版本管理（pyenv）\n\n```bash\n# 安装 pyenv（macOS 通过 Homebrew）\nbrew install pyenv\n\n# 查看可用版本\npyenv install --list\n\n# 安装指定版本\npyenv install 3.11.8\n\n# 查看已安装版本\npyenv versions\n\n# 设置全局 Python 版本\npyenv global 3.11.8\n\n# 设置当前项目的本地版本\npyenv local 3.11.8\n````\n\n---\n\n## 🧪 虚拟环境管理（venv）\n\n```bash\n# 创建虚拟环境（项目根目录）\npython3 -m venv venv\n\n# 激活虚拟环境（macOS/Linux）\nsource venv/bin/activate\n\n# 激活虚拟环境（Windows PowerShell）\n.\\venv\\Scripts\\Activate.ps1\n\n# 退出虚拟环境\ndeactivate\n```\n\n---\n\n## 🛠 常用命令速查\n\n```bash\npython --version                # 查看 Python 版本\npip install package_name       # 安装包\npip uninstall package_name     # 卸载包\npip list                      # 查看已安装包\npip show package_name         # 显示包信息\npip freeze > requirements.txt # 导出依赖\npip install -r requirements.txt # 安装依赖列表\n```\n\n---\n\n## 🗂 pip 包管理与配置\n\n### 配置国内镜像源（加速）\n\n在 `~/.pip/pip.conf`（Linux/macOS）或 `%APPDATA%\\pip\\pip.ini`（Windows）添加：\n\n```ini\n[global]\nindex-url = https://pypi.tuna.tsinghua.edu.cn/simple\n```\n\n### 常用 pip 参数\n\n* `--upgrade`：升级包\n* `--force-reinstall`：强制重新安装\n* `--no-cache-dir`：不使用缓存安装\n\n---\n\n## 📁 Python 项目结构示例\n\n```bash\nmy-python-project/\n├── src/\n│   └── main.py\n├── tests/\n│   └── test_main.py\n├── venv/\n├── requirements.txt\n├── README.md\n└── pyproject.toml / setup.py\n```\n\n---\n\n## 🔍 常用开发工具链\n\n* `ipython`：交互式 Python shell\n* `jupyter notebook`：交互式文档和代码\n* 代码格式化：`black`\n* 代码检查：`pylint`、`flake8`\n* 类型检查：`mypy`\n\n安装示例：\n\n```bash\npip install ipython jupyter black pylint mypy\n```\n\n---\n\n## 🧠 常见问题与解决方案\n\n* **虚拟环境无法激活**\n  检查是否使用正确命令及路径，Windows 可能需执行 `Set-ExecutionPolicy RemoteSigned` 放宽 PowerShell 权限。\n\n* **pip 安装失败**\n  尝试升级 pip：\n\n  ```bash\n  python -m pip install --upgrade pip\n  ```\n\n* **UnicodeDecodeError**\n  确认文件编码，尽量统一用 UTF-8。\n\n* **依赖冲突**\n  建议新建虚拟环境，避免全局包干扰。\n\n---\n\n## 🧩 待扩展内容\n\n* Poetry 和 Pipenv 使用简介\n* Python 包发布流程\n* `setup.py`、`pyproject.toml` 基础示范\n* Docker 容器中的 Python 环境配置\n\n"}, {"id": "command-notes_docker_md", "category": "常用命令笔记 (command-notes)", "rel_path": "command-notes/docker.md", "title": "Docker 常用命令", "size_kb": 2.6, "content": "# Docker 常用命令\n## 📦 安装与版本查看\n\n```bash\ndocker --version\ndocker compose version    # Docker Compose 版本（如果安装了）\n````\n\n---\n\n## 🚀 镜像管理\n\n```bash\ndocker pull image_name           # 拉取镜像\ndocker images                   # 列出本地镜像\ndocker rmi image_id/image_name  # 删除镜像\ndocker build -t myimage:tag .   # 当前目录构建镜像，打标签\n```\n\n---\n\n## 📦 容器管理\n\n```bash\ndocker run -it --name mycontainer ubuntu /bin/bash  # 交互式启动容器\ndocker ps                        # 查看正在运行的容器\ndocker ps -a                     # 查看所有容器（含已停止）\ndocker stop container_id/name   # 停止容器\ndocker start container_id/name  # 启动已停止容器\ndocker restart container_id/name# 重启容器\ndocker rm container_id/name     # 删除容器（容器停止状态下）\ndocker logs -f container_id     # 实时查看日志\n```\n\n---\n\n## 📁 数据卷管理（持久化数据）\n\n```bash\ndocker volume ls                 # 查看数据卷\ndocker volume create mydata     # 创建数据卷\ndocker volume rm mydata         # 删除数据卷\ndocker run -v mydata:/data ...  # 挂载数据卷\n```\n\n---\n\n## 🌐 网络管理\n\n```bash\ndocker network ls               # 查看网络\ndocker network create mynet    # 创建网络\ndocker network rm mynet        # 删除网络\ndocker run --network mynet ... # 指定网络启动容器\n```\n\n---\n\n## 🧱 Dockerfile 基础示例\n\n```dockerfile\n# 基础镜像\nFROM python:3.11-slim\n\n# 设置工作目录\nWORKDIR /app\n\n# 复制依赖文件\nCOPY requirements.txt .\n\n# 安装依赖\nRUN pip install --no-cache-dir -r requirements.txt\n\n# 复制项目代码\nCOPY . .\n\n# 暴露端口\nEXPOSE 8000\n\n# 启动命令\nCMD [\"python\", \"app.py\"]\n```\n\n---\n\n## 🧰 常用 Docker Compose 命令\n\n```bash\ndocker compose up -d          # 后台启动服务\ndocker compose down           # 停止并删除容器、网络\ndocker compose logs -f        # 查看日志\ndocker compose build          # 重新构建镜像\n```\n\n---\n\n## 🧠 常见问题与解决方案\n\n* **容器端口无法访问**\n  检查 `docker run` 是否正确映射端口，例如 `-p 8080:80`\n\n* **镜像构建失败**\n  注意 Dockerfile 中的路径、缓存问题，可尝试加 `--no-cache`\n\n* **数据丢失**\n  使用数据卷持久化重要数据\n\n* **网络互通问题**\n  容器间不同网络时无法访问，考虑创建自定义网络\n\n---\n\n## 🧩 待扩展内容\n\n* 多阶段构建（Multi-stage Build）\n* 镜像优化技巧\n* 私有仓库推送与拉取\n* Dockerfile 复杂指令详解\n* 容器安全最佳实践\n\n"}, {"id": "command-notes_nginx_md", "category": "常用命令笔记 (command-notes)", "rel_path": "command-notes/nginx.md", "title": "Nginx 配置命令", "size_kb": 2.7, "content": "# Nginx 配置命令\n包含常用命令、配置文件结构、反向代理、负载均衡、常见配置示例及排查技巧。直接复制使用，方便快速查阅\n\n## 📦 安装与版本查看\n\n```bash\nnginx -v                  # 查看安装版本\nsudo apt update\nsudo apt install nginx    # Debian/Ubuntu 安装命令\nbrew install nginx        # macOS 使用 Homebrew 安装\n````\n\n---\n\n## 🚀 常用管理命令\n\n```bash\nsudo nginx                # 启动 nginx\nsudo nginx -s stop        # 停止 nginx\nsudo nginx -s reload      # 重新加载配置文件（无停机）\nsudo nginx -s quit        # 优雅退出\nps aux | grep nginx       # 查看 nginx 进程\n```\n\n---\n\n## 🗂 Nginx 配置文件结构简介\n\n* 主配置文件通常在 `/etc/nginx/nginx.conf`\n* 其他站点配置文件在 `/etc/nginx/sites-available/` 和 `/etc/nginx/sites-enabled/`\n* 主要配置块：\n\n  * `events`：连接数和工作模式\n  * `http`：HTTP 服务器配置\n  * `server`：虚拟主机配置\n  * `location`：请求路径匹配\n\n---\n\n## 🌐 反向代理示例\n\n```nginx\nserver {\n    listen 80;\n    server_name example.com;\n\n    location / {\n        proxy_pass http://127.0.0.1:5000;\n        proxy_set_header Host $host;\n        proxy_set_header X-Real-IP $remote_addr;\n        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n    }\n}\n```\n\n---\n\n## ⚖️ 负载均衡配置示例\n\n```nginx\nupstream backend {\n    server 192.168.0.101;\n    server 192.168.0.102;\n}\n\nserver {\n    listen 80;\n\n    location / {\n        proxy_pass http://backend;\n    }\n}\n```\n\n---\n\n## 🔧 常用配置示例\n\n* **设置访问日志和错误日志**\n\n```nginx\naccess_log /var/log/nginx/access.log;\nerror_log /var/log/nginx/error.log warn;\n```\n\n* **配置静态文件路径**\n\n```nginx\nlocation /static/ {\n    alias /var/www/static/;\n}\n```\n\n* **开启 gzip 压缩**\n\n```nginx\ngzip on;\ngzip_types text/plain application/json application/javascript text/css;\n```\n\n---\n\n## 🧰 排查与调试\n\n* 查看配置语法是否正确：\n\n```bash\nsudo nginx -t\n```\n\n* 重新加载配置：\n\n```bash\nsudo nginx -s reload\n```\n\n* 查看日志文件：\n\n```bash\ntail -f /var/log/nginx/error.log\ntail -f /var/log/nginx/access.log\n```\n\n---\n\n## 🧠 常见问题与解决方案\n\n* **配置修改后无效**\n  检查配置语法 `nginx -t`，重载配置 `nginx -s reload`\n\n* **端口冲突导致启动失败**\n  确认端口未被占用，`sudo lsof -i:80`\n\n* **代理后客户端 IP 显示错误**\n  需配置 `proxy_set_header X-Real-IP` 和 `X-Forwarded-For`\n\n---\n\n## 🧩 待扩展内容\n\n* SSL/TLS 配置与 Let's Encrypt 证书自动化\n* HTTP2 配置示例\n* Nginx 性能调优参数详解\n* 配置缓存与限流策略\n* Nginx 反代 WebSocket 配置\n\n"}, {"id": "command-notes_tree_md", "category": "常用命令笔记 (command-notes)", "rel_path": "command-notes/tree.md", "title": "tree 等小工具命令", "size_kb": 1.9, "content": "# tree 等小工具命令\n\n主要介绍 `tree` 命令的安装、常用参数、示例用法及常见技巧\n\n## 📦 安装\n\n### macOS\n\n```bash\nbrew install tree\n````\n\n### Ubuntu/Debian\n\n```bash\nsudo apt update\nsudo apt install tree\n```\n\n### Windows\n\n* 可以使用 [Git Bash](https://git-scm.com/downloads) 或者安装 [Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/en-us/windows/wsl/install) 来使用 `tree` 命令。\n* 或者使用 PowerShell 自带的 `tree` 命令（功能较基础）。\n\n---\n\n## 🚀 常用命令示例\n\n```bash\ntree                          # 显示当前目录的树状结构\ntree -L 2                     # 显示目录深度为 2 的树状结构\ntree -d                       # 只显示目录，不显示文件\ntree -a                       # 显示所有文件和目录，包括隐藏文件\ntree -f                       # 显示完整路径\ntree -h                       # 显示文件大小\ntree -C                       # 使用颜色显示\ntree --du                     # 显示文件夹大小（磁盘使用情况）\ntree -I 'node_modules|venv'   # 忽略指定目录或文件（多个用 | 分隔）\n```\n\n---\n\n## 🔧 常用组合示例\n\n```bash\ntree -L 3 -d -I 'node_modules|.git'  # 显示深度 3，且只显示目录，忽略 node_modules 和 .git\ntree -L 2 -h                        # 显示深度 2，带文件大小\ntree -a -f -C                      # 显示所有文件，包括隐藏，显示完整路径，带颜色\n```\n\n---\n\n## 🧠 常见问题\n\n* **显示中文乱码**\n  尝试设置终端编码为 UTF-8，或者使用支持 UTF-8 的终端。\n\n* **命令不支持某些参数**\n  可能是版本过低，可以尝试升级 `tree`。\n\n---\n\n## 🧩 待补充内容\n\n* 使用 `tree` 输出结果保存为文件\n\n  ```bash\n  tree -L 2 > tree_output.txt\n  ```\n\n* 结合 `grep` 过滤输出内容\n\n* 使用 `tree` 生成 JSON/HTML 格式（需额外工具）\n\n"}, {"id": "command-notes_alias_md", "category": "常用命令笔记 (command-notes)", "rel_path": "command-notes/alias.md", "title": "自定义命令/alias/环境变量", "size_kb": 0.0, "content": "# 自定义命令/alias/环境变量"}, {"id": "development_flask-basics_md", "category": "开发基础 (development)", "rel_path": "development/flask-basics.md", "title": "🌐 Flask 实战项目开发知识总结", "size_kb": 13.7, "content": "\n# 🌐 Flask 实战项目开发知识总结\n\n> 用于构建一个“点击按钮即可执行自动化脚本”的个人本地 Web 服务，并可扩展为更强大的任务中心。\n\n---\n\n## 🔍 一、为什么选择 Flask？\n\n### ✅ Flask 是什么？\n\nFlask 是一个轻量级的 Python Web 框架，适合快速开发小型或中型项目。\n\n### ✅ 为什么要用 Flask，而不是仅靠 HTML？\n\n* 单纯打开 HTML 页面是**静态的**，无法执行 Python 脚本。\n* Flask 可以作为 **中间层（后端服务器）**，响应浏览器请求，并**执行 Python 脚本逻辑**。\n* 打开 `localhost:8000` 就是在访问 Flask 提供的 HTTP 服务。\n\n### ✅ 你的项目适合 Flask 的原因\n\n* 你的需求是：\n\n  * 本地页面上点击按钮；\n  * 后端执行一个自动化脚本（如拼接 ID 并打开链接）；\n* 这类轻逻辑的**单用户、本地任务执行器** → 非常适合用 Flask 实现；\n* 若采用更重型框架（如 Django）则会明显**开发成本过高、配置繁琐**；\n* Flask 支持扩展和前后端融合，**起步快、扩展性强**。\n\n---\n\n## ⚖️ 二、Flask 的优缺点\n\n| 优点               | 缺点                   |\n| ---------------- | -------------------- |\n| 简单易学，适合初学者和快速原型  | 缺少默认功能（如数据库、认证需手动配置） |\n| 灵活，自由度高          | 自由度高导致大型项目易失控        |\n| 文档丰富、社区活跃        | 不是最佳选择用于高并发大型系统      |\n| 和前端集成简单（HTML、JS） | 需要手动处理安全性、结构划分等      |\n\n---\n\n## 🔁 三、是否有替代框架？\n\n| 框架                 | 特点             | 是否适合你当前项目          |\n| ------------------ | -------------- | ------------------ |\n| **Flask**          | 简洁灵活、功能够用      | ✅ 最适合你的场景          |\n| Django             | 全家桶，功能全面       | ❌ 太重，配置复杂          |\n| FastAPI            | 现代化，API 优先，性能高 | ❌ 偏 API 设计，不适合模板渲染 |\n| Streamlit / Gradio | 为数据科学和交互界面设计   | ⚠️ 可考虑，但对样式控制力弱    |\n| Tkinter / PyQT     | 桌面 GUI         | ❌ 不适用于浏览器交互需求      |\n\n---\n\n## 🗂 四、项目推荐目录结构\n\n```bash\nmy_web_automation/\n├── venv/                   # 虚拟环境（不上传）\n├── run_server.py           # 主 Flask 服务入口\n├── auto_script.py          # 你自己的 Python 自动化任务逻辑\n├── requirements.txt        # 所有依赖包列表\n├── static/                 # 放置 CSS、JS、图片等前端资源\n│   └── style.css\n├── templates/              # HTML 模板目录\n│   └── index.html\n└── .gitignore              # 忽略 venv、pyc 等\n```\n\n---\n\n## 🚀 五、本地运行 Flask 服务步骤\n\n### ✅ 虚拟环境准备\n\n```bash\npython3 -m venv venv\nsource venv/bin/activate\npip install flask\npip freeze > requirements.txt\n```\n\n### ✅ Flask 启动命令\n\n```bash\npython run_server.py\n```\n\n输出内容类似：\n\n```\n* Running on http://localhost:8000/\n```\n\n浏览器访问即可打开页面。\n\n---\n\n## 💡 六、典型代码示例\n\n### 1. `run_server.py`\n\n```python\nfrom flask import Flask, render_template, redirect\nimport auto_script\n\napp = Flask(__name__)\n\n@app.route('/')\ndef index():\n    return render_template('index.html')\n\n@app.route('/run')\ndef run():\n    auto_script.run_my_script()\n    return redirect('/')\n\nif __name__ == '__main__':\n    app.run(port=8000)\n```\n\n### 2. `auto_script.py`\n\n```python\nimport webbrowser\n\ndef run_my_script():\n    with open('ids.txt', 'r') as f:\n        ids = [line.strip() for line in f if line.strip()]\n    url = f\"rdar://problem/{'&'.join(ids)}\"\n    webbrowser.open(url)\n```\n\n### 3. `templates/index.html`\n\n```html\n<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"utf-8\">\n  <title>我的自动化页面</title>\n</head>\n<body>\n  <h1>欢迎来到我的自动化助手</h1>\n  <form action=\"/run\">\n    <button type=\"submit\">📌 点击执行脚本</button>\n  </form>\n</body>\n</html>\n```\n\n---\n\n## 🧯 七、常见报错与解决办法\n\n| 报错信息                                           | 原因                  | 解决办法                                    |\n| ---------------------------------------------- | ------------------- | --------------------------------------- |\n| `ModuleNotFoundError: No module named 'flask'` | 当前环境没安装 Flask       | 先激活虚拟环境，再 `pip install flask`           |\n| `SyntaxError: Non-ASCII character ...`         | 中文字符未声明编码           | 在 `.py` 文件首行加 `# -*- coding: utf-8 -*-` |\n| `Permission denied`                            | 系统路径被写保护            | 使用虚拟环境或 `--user` 安装                     |\n| `can't open file ... No such file`             | 运行路径不正确             | 确保当前目录含有该文件                             |\n| 页面样式错乱                                         | 没有使用 static 样式或路径不对 | 正确引用 `static/style.css`                 |\n| 页面返回 404                                       | Flask 路由不匹配         | 检查 `@app.route()` 和链接是否一致               |\n\n---\n\n## 🧱 八、可扩展功能建议\n\n| 功能         | 简述                            |\n| ---------- | ----------------------------- |\n| ✅ 添加多个按钮   | 每个按钮调用不同脚本                    |\n| ✅ 上传文件     | 支持上传 ID 文件                    |\n| ✅ 自动加载当天任务 | 根据日期读取不同的 txt                 |\n| ✅ 添加执行历史   | 将运行日志记录                       |\n| ✅ 美化界面     | 使用 Bootstrap/FontAwesome      |\n| ✅ 定时任务     | 结合 `cron` 或 Flask APScheduler |\n| ✅ 接入数据库    | 用于任务记录或配置                     |\n\n---\n\n## 📄 九、requirements.txt 示例\n\n```txt\nFlask==2.3.3\n```\n---\n\n## 🔗 十、Flask API 拓展能力详解\n\n> 如果你的按钮不止在网页里用，而还想通过其他程序调用，或者前后端解耦，就需要用 API！\n\n---\n\n### ❓ 为什么要用 API？\n\n* \\*\\*API（应用程序编程接口）\\*\\*让前端、脚本、外部程序都能通过网络请求触发后端逻辑；\n* **适用场景：**\n\n  * 想从命令行、第三方系统、移动 App 里远程调用你写的自动化脚本；\n  * 想让页面点击按钮不刷新整个页面（用 AJAX 调用后端 API）；\n  * 想为多人共享（或自己远程访问）某些脚本执行服务；\n  * 想将多个前端页面共享同一后端逻辑。\n\n---\n\n### ✅ 用 Flask 实现 API 有多简单？\n\n只需将原有路由换成 `@app.route('/xxx', methods=['POST'])` 并返回 JSON：\n\n```python\nfrom flask import Flask, jsonify, request\nimport auto_script\n\napp = Flask(__name__)\n\n@app.route('/api/run', methods=['POST'])\ndef run_script_api():\n    result = auto_script.run_my_script()\n    return jsonify({\"status\": \"success\", \"msg\": result})\n```\n\n你可以使用 `curl`、Python、JS、Postman 等方式调用这个接口：\n\n```bash\ncurl -X POST http://localhost:8000/api/run\n```\n\n---\n\n### ⚖️ 使用 API 的优缺点\n\n| 优点                | 缺点                   |\n| ----------------- | -------------------- |\n| 前后端解耦，灵活性强        | 需要更多前端处理（如用 JS 发请求）  |\n| 易于自动化调用，可集成其他系统   | 错误处理、权限需额外编码         |\n| 可以被手机、命令行等多平台使用   | 不如页面直观（尤其对非技术用户）     |\n| 返回 JSON，易被前端或脚本解析 | 需要更系统性设计（RESTful 最佳） |\n\n---\n\n### 📦 我的项目适合加 API 吗？\n\n是的，尤其适合以下场景：\n\n* 你希望后续让其他人共享自动化脚本运行接口；\n* 你希望写一个命令行工具来调用后台逻辑；\n* 你希望让前端按钮点了不刷新整页，只弹提示（AJAX）；\n* 你计划后续扩展为一个 Web API 服务平台（多个功能模块）。\n\n---\n\n### 🔧 API 可扩展的功能方向\n\n| 功能                | 实现思路                             |\n| ----------------- | -------------------------------- |\n| ✅ 返回执行结果          | `return jsonify({...})` 替代重定向    |\n| ✅ 执行多个任务          | 提供 `task_type` 参数，后端分流           |\n| ✅ 加权限验证           | 用 `@app.before_request` 检查 Token |\n| ✅ 限制调用频率          | 结合 Flask-Limiter                 |\n| ✅ 调用状态轮询          | 前端周期性调用 `/api/status`            |\n| ✅ 返回进度条           | 搭配任务队列或 WebSocket 通信             |\n| ✅ 允许远程 POST ID 数据 | 接收 JSON 格式并传给脚本处理                |\n| ✅ 添加错误日志接口        | `POST /api/report_error` 上传异常信息  |\n| ✅ 接入聊天机器人或邮件通知    | 脚本中加入发送通知的逻辑                     |\n\n---\n\n### 🧪 示例：前端 AJAX 调用 API\n\n```html\n<script>\n  function runScript() {\n    fetch('/api/run', { method: 'POST' })\n      .then(response => response.json())\n      .then(data => alert(data.msg || '执行成功！'))\n      .catch(err => alert('执行失败'));\n  }\n</script>\n\n<button onclick=\"runScript()\">点击运行</button>\n```\n\n---\n\n### 🧱 补充 API 所需依赖（已内置）\n\nFlask 自带 `jsonify` 和 `request` 模块，不需额外安装。\n\n如需扩展可加：\n\n```bash\npip install flask-limiter flask-cors flask-login\n```\n\n---\n\n## 🔐 十一、API 的协议、安全认证与调试指南\n\n---\n\n### 🌐 1. HTTP 与 HTTPS：选择哪一个？\n\n| 项目        | HTTP        | HTTPS      |\n| --------- | ----------- | ---------- |\n| 加密性       | ❌ 明文传输，易被监听 | ✅ 数据加密，安全  |\n| 安全性       | ❌ 易被中间人攻击   | ✅ 防篡改、防监听  |\n| 场景        | 本地开发、测试     | 上线部署（强烈推荐） |\n| 是否可跳过证书验证 | ✅           | 可选跳过，风险较高  |\n\n#### 💡 本地 Flask 开发默认就是 `http://localhost:8000`，上线时建议用 nginx + gunicorn + Let's Encrypt 免费证书 提供 HTTPS。\n\n---\n\n### 🔑 2. API 鉴权方式对比（你可能会用的）\n\n| 认证方式         | 特点                     | 适用场景         |\n| ------------ | ---------------------- | ------------ |\n| 无认证（默认）      | 简单易用，无需处理              | 个人使用、本地开发    |\n| Token 鉴权     | 前端请求携带 Token，后端验证      | 内网应用、简易权限    |\n| Basic Auth   | HTTP 标准，Base64 编码用户名密码 | 简单接口保护       |\n| Session 登录态  | 登录后服务端记住用户             | 页面登录系统常见     |\n| OAuth2 / JWT | 安全标准，跨域、跨平台支持          | 多人共享平台或对接第三方 |\n\n---\n\n### 🛠️ 3. 实现 Token 鉴权（最推荐的简单方案）\n\n#### 1）定义 Token 和验证逻辑：\n\n```python\nfrom flask import Flask, request, jsonify, abort\n\napp = Flask(__name__)\nAPI_TOKEN = \"your_secret_token_here\"\n\n@app.before_request\ndef check_token():\n    if request.path.startswith('/api'):\n        token = request.headers.get(\"Authorization\")\n        if token != f\"Bearer {API_TOKEN}\":\n            return jsonify({\"error\": \"Unauthorized\"}), 401\n```\n\n#### 2）调用时添加 Header：\n\n```bash\ncurl -X POST http://localhost:8000/api/run \\\n  -H \"Authorization: Bearer your_secret_token_here\"\n```\n\n#### 3）JS 前端示例：\n\n```js\nfetch('/api/run', {\n  method: 'POST',\n  headers: { 'Authorization': 'Bearer your_secret_token_here' }\n});\n```\n\n---\n\n### 🧪 4. API 调试技巧（开发者友好）\n\n| 工具                     | 用途                            |\n| ---------------------- | ----------------------------- |\n| `curl`                 | 命令行快速测试接口                     |\n| `Postman` / `Insomnia` | 可视化测试、保存接口请求历史                |\n| 浏览器控制台 + Fetch         | 调试 JS 调用 API 是否成功             |\n| 日志打印（Flask）            | `print(request.headers)` 输出调试 |\n| 状态码检查                  | 200 正常、401 权限错误、500 服务器报错     |\n\n#### Postman 示例：\n\n* URL: `http://localhost:8000/api/run`\n* Method: `POST`\n* Headers: `Authorization: Bearer your_secret_token_here`\n* Body: raw 或 JSON（可选）\n\n---\n\n### 🧱 5. 可扩展的安全措施（上线后推荐）\n\n| 安全措施                | 说明                       |\n| ------------------- | ------------------------ |\n| ✅ HTTPS + 强 Token   | 防监听 + 拒绝未授权请求            |\n| ✅ Flask-CORS        | 跨域配置，前端分离项目需要            |\n| ✅ IP 白名单            | 仅指定 IP 可调用               |\n| ✅ Rate Limiting（限流） | 防止接口被刷爆（用 flask-limiter） |\n| ✅ 日志追踪 + 告警         | 对非法调用记录日志                |\n\n---\n\n### 📦 推荐扩展库\n\n```bash\npip install flask-cors flask-limiter python-dotenv\n```\n\n#### 示例：限制频率，每分钟只允许访问 5 次\n\n```python\nfrom flask_limiter import Limiter\nfrom flask_limiter.util import get_remote_address\n\nlimiter = Limiter(get_remote_address, app=app)\nlimiter.limit(\"5 per minute\")(run_script_api)\n```\n\n---\n\n### ✅ 总结：你项目如何扩展 API？\n\n| 目标     | 推荐方案                      |\n| ------ | ------------------------- |\n| 本地按钮调用 | 无需认证                      |\n| 远程脚本调用 | 用 Token                   |\n| 移动端访问  | 用 HTTPS + Token           |\n| 上线平台   | OAuth2 或 JWT（如 Flask-JWT） |\n| 多功能接口  | 用 `/api/xxx` 多个子路径管理      |\n| 第三方集成  | 用 Swagger 文档生成接口描述        |\n\n---\n\n\n"}, {"id": "development_database-api_md", "category": "开发基础 (development)", "rel_path": "development/database-api.md", "title": "📘 场景题总结：如何在现有 Flask 项目中新增 Stakeholder 模块（以真实外包项目为例）", "size_kb": 5.4, "content": "\n# 📘 场景题总结：如何在现有 Flask 项目中新增 Stakeholder 模块（以真实外包项目为例）\n\n---\n\n## 🧩 场景背景\n\n你是一名外包项目的项目负责人，负责一个由四个不同小组组成的跨地区项目。项目主要服务于美国客户，客户方有多个联系人和层级，包括美国运营经理、项目总监、客户经理、Recruiter、Academy 等不同角色。\n\n你已有的 Flask 项目用于展示人员信息和自动化流程图，但你现在需要新增一项功能：**对所有 Stakeholders 进行分类、管理和展示**。\n\n---\n\n## 🚪 引入新模块的契机\n\n**为什么要引入 Stakeholder 模块？**\n- 项目涉及的干系人众多、角色复杂，需要分类管理和展示，避免信息混乱；\n- 沟通频繁时，经常混淆对接人职责或忽略重要角色，影响效率；\n- 有利于内部团队成员快速熟悉干系人结构，提升协作效率。\n\n---\n\n## 📊 Stakeholders List 的业务需求分析\n\n| 需求点                        | 目标/原因                                                                 |\n|-----------------------------|--------------------------------------------------------------------------|\n| **角色分类展示**              | 明确每位干系人的职责、角色，方便项目成员按需联系                          |\n| **支持地区划分（如：上海、美国）** | 支持跨地域项目对接结构的展示，便于分区管理                                 |\n| **优先级标识（Primary/Secondary）** | 强调关键联系人，防止遗漏重要沟通对象                                       |\n| **备注信息字段**              | 记录沟通历史、注意事项、人事变更等背景信息                                  |\n| **结构化列表展示**            | 比非结构化笔记或Word文档更易于维护与查询                                    |\n| **后期数据可维护（编辑/新增）**    | 允许后续运营人员持续维护联系人信息，保持数据长期有效                        |\n| **可扩展导出**                | 数据可用于项目汇报、交接资料、审计需求                                      |\n\n---\n\n## 🧱 结构设计：是否复用原项目？如何区分？\n\n### ✅ 选择方案：\n**在原项目基础上扩展一个独立模块，而非新建一个完全独立的项目。**\n\n### ✅ 原因：\n- 原项目已有登录、页面框架，便于继承；\n- 避免维护多个项目、重复代码；\n- 使用 Flask Blueprint 分离逻辑，清晰、易维护；\n- 数据和逻辑层隔离，支持后续独立开发或重构。\n\n---\n\n## 🧭 如何进行结构分离与集成？\n\n### 🗂️ 路由逻辑分离\n使用 Flask Blueprint，将 Stakeholder 路由独立出来：\n\n```python\n# routes/stakeholder_routes.py\nstakeholder_bp = Blueprint(\"stakeholder\", __name__)\n@stakeholder_bp.route(\"/stakeholders\")\ndef show_stakeholders(): ...\n````\n\n在 `app.py` 中注册蓝图：\n\n```python\nfrom routes.stakeholder_routes import stakeholder_bp\napp.register_blueprint(stakeholder_bp)\n```\n\n---\n\n## 🧩 数据模型与设计\n\n### 🧱 数据模型类\n\n```python\n# stakeholders/models.py\nclass Stakeholder:\n    def __init__(self, name, role, organization, department, location, priority, notes):\n        ...\n```\n\n### 📄 数据初始化：使用 JSON 文件存储初始数据\n\n```json\n// data/stakeholders.json\n[\n  {\n    \"name\": \"Alice Wang\",\n    \"role\": \"Account Manager\",\n    \"organization\": \"Outsourcing Team\",\n    ...\n  }\n]\n```\n\n### 🧪 数据加载\n\n在路由函数中读取 JSON 并生成模型对象列表：\n\n```python\nwith open(\"data/stakeholders.json\") as f:\n    raw_data = json.load(f)\nstakeholders = [Stakeholder(**s) for s in raw_data]\n```\n\n---\n\n## 🖥️ 页面展示：使用 Bootstrap 美化表格\n\n```html\n<!-- templates/stakeholder.html -->\n{% extends \"base.html\" %}\n{% block content %}\n<table class=\"table table-bordered\">\n  <thead><tr><th>Name</th> ... </tr></thead>\n  <tbody>\n    {% for s in stakeholders %}\n    <tr>\n      <td>{{ s.name }}</td> ...\n    </tr>\n    {% endfor %}\n  </tbody>\n</table>\n{% endblock %}\n```\n\n---\n\n## 🚀 可扩展性设计与后续方向\n\n### ✅ 可扩展内容\n\n* ✔️ 筛选和分类展示（如按部门/地区筛选）\n* ✔️ 搜索框支持模糊匹配\n* ✔️ 后台可编辑、增删数据（通过表单）\n* ✔️ 引入 SQLite/PostgreSQL 作为数据库替代 JSON 文件\n* ✔️ 权限控制：不同角色展示不同数据\n* ✔️ 导出功能（CSV/PDF）\n* ✔️ 集成图谱展示（干系人关系网）\n\n---\n\n## 🗂️ 当前项目结构（简化）\n\n```plaintext\nproject_root/\n├── app.py\n├── data/\n│   ├── members.json\n│   └── stakeholders.json          # 🔹新增\n├── routes/\n│   ├── stakeholder_routes.py      # 🔹新增\n├── stakeholders/                  # 🔹新增模块\n│   ├── models.py\n├── templates/\n│   ├── base.html\n│   └── stakeholder.html           # 🔹新增页面\n├── static/\n│   ├── css/\n│   ├── images/\n│   └── js/\n├── venv/\n└── requirements.txt\n```\n\n---\n\n## 💡 结语\n\n本模块的设计初衷是 **最小侵入、最大复用**。借助 Flask 的模块化能力（Blueprint）与模板继承机制（base.html），你实现了：\n\n* 原项目结构的平稳扩展；\n* 逻辑与数据的清晰划分；\n* 对未来演化的可持续支持；\n* 对实际业务需求的精准响应。\n\n\n"}, {"id": "development_orm-sqlalchemy_md", "category": "开发基础 (development)", "rel_path": "development/orm-sqlalchemy.md", "title": "使用 SQLAlchemy 进行数据库建模", "size_kb": 0.8, "content": "\n# 使用 SQLAlchemy 进行数据库建模\n\nSQLAlchemy 是 Flask 项目中常用的 ORM 工具，用于简化数据库操作。\n\n## 安装依赖\n\n```bash\npip install flask-sqlalchemy\n````\n\n## 配置 Flask 应用\n\n```python\nfrom flask import Flask\nfrom flask_sqlalchemy import SQLAlchemy\n\napp = Flask(__name__)\napp.config[\"SQLALCHEMY_DATABASE_URI\"] = \"sqlite:///app.db\"\ndb = SQLAlchemy(app)\n```\n\n## 定义模型\n\n```python\nclass User(db.Model):\n    id = db.Column(db.Integer, primary_key=True)\n    username = db.Column(db.String(80), unique=True, nullable=False)\n```\n\n## 创建数据库表\n\n```bash\nflask shell\n>>> from app import db\n>>> db.create_all()\n```\n\n## 查询数据\n\n```python\nUser.query.filter_by(username=\"alice\").first()\n```\n\n## 推荐使用 Flask-Migrate 管理数据迁移\n\n"}, {"id": "development_bootstrap-notes_md", "category": "开发基础 (development)", "rel_path": "development/bootstrap-notes.md", "title": "📘 引入 Bootstrap 的场景总结与实战笔记", "size_kb": 4.6, "content": "\n# 📘 引入 Bootstrap 的场景总结与实战笔记\n\n## 📌 背景场景设定\n\n在参与某外包管理系统的开发中，需要快速搭建一个后台管理页面（含 tab 切换、表格展示、响应式布局等），希望**少写 CSS、快速出效果、兼容性好**。\n\n> 🔧 项目前端结构：Flask 模板引擎（Jinja）+ HTML + JavaScript\n> ⏱️ 时间紧、人员非专职前端、强调效率与可维护性\n\n---\n\n## 🚪 契机：为什么选择 Bootstrap？\n\n### ✅ 原因如下：\n\n* 🧱 **内置大量组件**（按钮、tab、表格、弹窗等），减少造轮子时间\n* 🧩 **有良好的类命名规范**，几乎不用写 CSS\n* 💻 **响应式设计** 默认支持移动端和桌面端适配\n* 🌍 **文档清晰、例子丰富**，快速查找用法\n* 👥 **团队易上手**，非前端专职人员也能快速使用\n\n---\n\n## 🔍 常见用法速查\n\n| 功能场景     | Bootstrap 用法                                | 附加说明          |\n| -------- | ------------------------------------------- | ------------- |\n| 按钮样式     | `btn btn-primary` / `btn-outline-secondary` | 有大小/禁用等变种     |\n| Tab 导航栏  | `nav nav-tabs` + `nav-item` + JS切换逻辑        | 自带 aria 属性    |\n| 表格展示     | `table table-striped table-bordered`        | 配合 `thead` 结构 |\n| 布局系统     | `container`, `row`, `col-*`                 | 栅格系统 12列      |\n| 响应式隐藏/显示 | `d-none d-md-block`                         | 控制不同分辨率显示     |\n| Flex 布局  | `d-flex justify-content-between` 等          | 比手写 CSS 更快    |\n\n---\n\n## ⚖️ Bootstrap 的优缺点对比\n\n### ✅ 优点：\n\n* 开箱即用、统一风格\n* 学习成本低，社区成熟\n* 配合 Jinja 模板语法也很顺畅\n* 可通过 CDN 快速引入，便于后端项目嵌套\n\n### ❌ 缺点：\n\n* 组件风格较“保守”、“通用”，不够个性化\n* 若要个性化美化样式，还需要覆盖默认 CSS\n* 文件体积偏大（JS + CSS 全部引入时）\n* 和现代组件式框架（如 React/Vue）整合有隔阂感\n\n---\n\n## 🔄 可选替代方案（对比）\n\n| 框架           | 特点                | 适合场景              |\n| ------------ | ----------------- | ----------------- |\n| Tailwind CSS | 实用类为主、完全自定义       | 对样式有强需求，追求极简 HTML |\n| Bulma        | 更轻量，纯 CSS，无 JS    | 想保持干净结构但又需要布局帮助   |\n| Material UI  | 谷歌风格，React 专用     | 前端主导项目，追求交互体验     |\n| Ant Design   | 企业风格，React 专用     | 内部系统，数据密集型        |\n| UIKit        | 类似 Bootstrap，但更轻巧 | 想找 Bootstrap 替代品时 |\n\n📌 **总结建议**：\n\n* 想快、稳、无门槛 —— **Bootstrap 很合适**\n* 想自由、极简、后期精美化 —— 可考虑 Tailwind\n\n---\n\n## ⚠️ 使用 Bootstrap 的注意事项 / 坑\n\n| 注意点          | 描述                                               |\n| ------------ | ------------------------------------------------ |\n| CDN 引入       | 网络受限环境可能加载失败，建议本地备份或配置好 fallback                 |\n| 与自定义样式冲突     | Bootstrap 的 `.table`、`.btn` 等类容易覆盖你自己的样式         |\n| JS组件依赖顺序     | Bootstrap JS 依赖 Popper.js（用于 tooltip/dropdown 等） |\n| tab 切换不是自动的  | `nav-tabs` 要配合 JS 或自写逻辑才能切换内容                    |\n| 中文字体偏小/不适合审美 | 可调整全局字体设置、字号等来优化展示                               |\n\n---\n\n## 🚀 可扩展做法（进阶玩法）\n\n1. ✅ **只引入需要的模块（CSS/JS 分离）**\n   使用自定义构建工具只保留按钮、表格等关键组件。\n\n2. 🎨 **统一改造主题色/字体**\n   通过变量覆盖（SASS）或自定义 CSS，塑造公司统一品牌风格。\n\n3. 🧩 **搭配 Icon 库使用**（如 Font Awesome、Bootstrap Icons）\n\n4. 🧪 **结合前端框架组件化使用**\n   Bootstrap 本身可作为“UI 工具库”在 React/Vue 项目中局部使用。\n\n5. 📦 **与 Flask 模板逻辑整合**\n   配合 `for`、`if` 模板语法循环生成结构，逻辑非常清晰。\n\n---\n\n## ✅ 实际使用小结（以你当前项目为例）\n\n* 🟢 **你当前项目选择 Bootstrap 是合适的**，因为你：\n\n  * 以 Flask 为后端模板引擎渲染页面\n  * 前端人员非专职，追求效率\n  * 页面需要表格、按钮、布局、响应式，Bootstrap 均能胜任\n  * 后期仍可能通过 JS fetch 动态填充数据，可保留 API 接口\n\n---\n\n"}, {"id": "visualization_mermaid-examples_md", "category": "可视化与文档 (visualization)", "rel_path": "visualization/mermaid-examples.md", "title": "📘 场景总结：Flask 项目中使用 Mermaid 实现流程图可视化", "size_kb": 6.5, "content": "\n# 📘 场景总结：Flask 项目中使用 Mermaid 实现流程图可视化\n\n* ✅ 完整的可运行 Mermaid + Flask 示例结构模板（包括前后端代码）\n* ✅ 项目目录结构建议\n* ✅ 模块职责划分与命名推荐\n* ✅ 节后快速恢复开发提示块\n\n---\n\n## 🧭 场景背景与目标\n\n### 📍 起因：\n在实际项目中，我们需要向甲方或内部干系人展示一条流程（如 backfill hiring 流程），希望能 **通过网页上的可视化流程图**，更直观地说明流程步骤、责任人和节点说明。\n\n### 🎯 目标：\n- 支持后端传入结构化数据\n- 最少依赖，快速上线\n- 图表样式美观清晰\n- 可扩展其他图类型（如状态图、时序图）\n\n---\n\n## 💡 为什么选择 Mermaid？\n\n| 对比维度     | Mermaid                    | ECharts                        |\n|--------------|-----------------------------|---------------------------------|\n| 渲染模型     | 基于纯文本 DSL，HTML 插入     | JS 配置结构化图表，强交互         |\n| 适配场景     | 简单流程图，文本主导页面       | 大型图、仪表板、数据可视化项目     |\n| 自定义能力   | 一般，语法受限               | 强，节点样式可完全自定义           |\n| 集成难度     | 低，CDN 一句引入              | 中，需手动构建图表配置             |\n| 响应式支持   | 有限                         | 优秀                             |\n| 交互能力     | 基本无交互                    | 拖拽、缩放、事件绑定强             |\n\n### ✅ Mermaid 优势总结：\n- 快速、轻量、纯文本生成流程图\n- 使用语义化强的 DSL 语法，便于维护\n- 适合 SOP 流程、审批流、文档嵌入图\n\n---\n\n## 🧱 代码结构与项目模板（可运行）\n\n### 📁 项目目录结构建议：\n\n```\n\nflask\\_mermaid\\_demo/\n├── app.py\n├── templates/\n│   ├── base.html\n│   └── flowchart.html\n├── static/\n│   └── script.js\n\n````\n\n---\n\n### ✅ 1. app.py\n\n```python\nfrom flask import Flask, render_template\nimport json\n\napp = Flask(__name__)\n\n@app.route(\"/flowchart\")\ndef flowchart():\n    # 模拟的流程步骤数据\n    flowchart_data = {\n        \"steps\": [\n            {\"name\": \"Backfill开始\", \"responsible\": \"Gerry\", \"description\": \"\", \"time_limit\": \"\"},\n            {\"name\": \"申请SO\", \"responsible\": \"Owen\", \"description\": \"\", \"time_limit\": \"\"},\n            {\"name\": \"OE Validation\", \"responsible\": \"OE TSC\", \"description\": \"\", \"time_limit\": \"2天\"},\n            {\"name\": \"流程结束\", \"responsible\": \"\", \"description\": \"\", \"time_limit\": \"\"}\n        ]\n    }\n    return render_template(\"flowchart.html\", workflow=flowchart_data)\n\nif __name__ == \"__main__\":\n    app.run(debug=True)\n````\n\n---\n\n### ✅ 2. templates/base.html\n\n```html\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <title>{% block title %}Flowchart{% endblock %}</title>\n</head>\n<body>\n    {% block content %}{% endblock %}\n</body>\n</html>\n```\n\n---\n\n### ✅ 3. templates/flowchart.html\n\n```html\n{% extends \"base.html\" %}\n{% block title %}流程图展示{% endblock %}\n{% block content %}\n<h2>流程图展示</h2>\n<div id=\"workflowChart\"></div>\n\n<script type=\"module\">\n    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';\n\n    mermaid.initialize({ startOnLoad: false });\n\n    const workflow = {{ workflow | tojson | safe }};\n\n    // 生成 mermaid 流程图 DSL\n    let diagram = \"graph TD\\n\";\n    workflow.steps.forEach((step, idx) => {\n        diagram += `    step${idx}[\"${step.name}\"]\\n`;\n        if (idx > 0) {\n            diagram += `    step${idx - 1} --> step${idx}\\n`;\n        }\n    });\n\n    const { svg } = await mermaid.render(\"workflowChart\", diagram);\n    document.getElementById(\"workflowChart\").innerHTML = svg;\n</script>\n{% endblock %}\n```\n\n---\n\n## ⚠️ 调试指南与注意事项\n\n### 🌐 浏览器调试工具：\n\n* `Console`：查看错误信息（如 `undefined`, `mermaid.render` 调用失败）\n* `Elements`：查看 Mermaid 图是否渲染进 DOM\n* `Network`：确保 Mermaid CDN 成功加载\n\n### 🧪 常见报错说明：\n\n| 报错信息                        | 原因                 | 解决方法                                                                     |        |                             |\n| --------------------------- | ------------------ | ------------------------------------------------------------------------ | ------ | --------------------------- |\n| `createElementNS undefined` | Mermaid 渲染太早       | 使用 `await mermaid.render()` 并确保挂载节点存在                                    |        |                             |\n| `No diagram type detected`  | DSL 内容非法或 HTML 被转义 | 不要在 `<pre>` 中写 DSL；调试 DSL 可用 [Mermaid Live Editor](https://mermaid.live) |        |                             |\n| `workflow is undefined`     | Jinja 未渲染          | \\`window\\.workflow = {{ workflow                                         | tojson | safe }}\\` **必须写在 HTML 文件中** |\n\n---\n\n## 🗂️ 节后继续开发的建议记录方式\n\n为了节后快速恢复进度，建议如下标记开发状态：\n\n### ✅ 在代码注释中标记：\n\n```python\n# 🔧 TODO: 下一步要做 —— 将流程图中的描述信息作为 tooltip 展示\n# ✅ 当前完成 —— 已实现后端传数据渲染\n```\n\n### ✅ 使用 README 或 `dev_notes.md` 临时记录：\n\n```md\n# 当前进度\n- [x] 后端传 JSON 到前端\n- [x] 基本流程图渲染成功\n- [ ] 加入步骤详情 hover 展示\n- [ ] 美化页面（颜色、字体等）\n\n# 遇到问题\n- Mermaid 在模块化加载后不能使用 `startOnLoad`，必须手动调用 render()\n\n# 节后提醒\n- 从 diagram DSL 模板构建器着手，封装一个生成方法\n```\n\n---\n\n## 🔄 后续扩展思路\n\n* 将流程节点支持点击弹窗，展示详细说明\n* 增加 Mermaid 其他图类型支持（如 Gantt、State）\n* 使用 ECharts 绘制支持缩放、过滤的复杂流程图\n* 引入版本控制支持流程图变更对比\n\n---\n\n## 🧠 知识点提醒（Mermaid 版本相关）\n\n* Mermaid v10 默认使用 `ESM Module`，需配合 `<script type=\"module\">` 使用\n* CDN 地址建议使用：\n\n  ```js\n  https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs\n  ```\n* 不再自动渲染 DOM 内的图（需手动调用 `render()`）\n\n---\n\n## 🔗 参考资料\n\n* [Mermaid 官方文档](https://mermaid.js.org/)\n* [Mermaid Live Editor](https://mermaid.live)\n* [ECharts 官网](https://echarts.apache.org/zh/index.html)\n\n---\n\n"}, {"id": "visualization_markdown-style-guide_md", "category": "可视化与文档 (visualization)", "rel_path": "visualization/markdown-style-guide.md", "title": "Markdown 编写规范", "size_kb": 0.7, "content": "\n# Markdown 编写规范\n\n统一 Markdown 编写风格有助于文档一致性和可读性。\n\n## 1. 标题层级\n\n使用 `#` 至 `######` 表示 H1 到 H6，通常从 H2 (`##`) 起作为正文标题。\n\n## 2. 代码块\n\n使用三个反引号包裹代码，并标注语言：\n\n<pre>\n```python\nprint(\"Hello World\")\n````\n\n</pre>\n\n## 3. 列表\n\n* 使用无序列表表示要点\n* 使用有序列表表示步骤\n\n## 4. 引用块\n\n> 用于引用、提示或重要说明。\n\n## 5. 表格\n\n| 模块         | 描述     |\n| ---------- | ------ |\n| Flask      | Web 框架 |\n| SQLAlchemy | ORM 工具 |\n\n## 6. 图片和链接\n\n* 图片: `![描述](图片链接)`\n* 链接: `[文本](链接地址)`\n\n"}, {"id": "deployment_github-pages-mkdocs-deployment-case_md", "category": "部署与上线 (deployment)", "rel_path": "deployment/github-pages-mkdocs-deployment-case.md", "title": "2025-06-06 📘 文件名建议：`github-pages-mkdocs-deployment-case.md`", "size_kb": 6.6, "content": "非常好，以下是根据我们完整排查部署失败到成功的过程，整理而成的一份场景题案例（Markdown 格式 `.md`），你可以直接保存进你的 repo，便于后续复用和面试展示。\n\n---\n\n### 2025-06-06 📘 文件名建议：`github-pages-mkdocs-deployment-case.md`\n\n```markdown\n# GitHub Pages + MkDocs 自动部署失败排查案例（面试/回顾场景题）\n\n## 🧩 场景背景\n\n你是某文档项目的维护者，使用 MkDocs + GitHub Actions 实现文档站点自动部署到 GitHub Pages。你在本地使用 `git push` 成功提交了代码，但 GitHub Actions 中部署总是失败，页面提示：\n\n```\n\nThere isn't a GitHub Pages site here.\n\n```\n\n最终，你成功解决问题并顺利展示页面。以下为整个排查与处理过程。\n\n---\n\n## 🧪 问题初现：GitHub Actions 部署失败\n\n### ✅ 表现\n\n- 本地 push 正常\n- GitHub Actions 日志报错：\n\n```\n\nThe process '/usr/bin/git' failed with exit code 128\nfatal: credential url cannot be parsed\n\n````\n\n---\n\n## 🧠 排查与思考路径\n\n### 🔍 1. 确认触发条件和分支设置\n\n```yaml\non:\n  push:\n    branches:\n      - main  # 确保是主分支名\n````\n\n### 🔍 2. 检查 `.yml` 配置是否正确构建并部署到 `gh-pages` 分支\n\n关键字段必须包含：\n\n```yaml\n- name: Deploy to GitHub Pages\n  uses: peaceiris/actions-gh-pages@v4\n  with:\n    github_token: ${{ secrets.GITHUB_TOKEN }}\n    publish_dir: ./site\n    publish_branch: gh-pages  # 显式指定目标部署分支\n```\n\n---\n\n### 🔍 3. SSH Key 配置错误导致 push 失败\n\n#### 错误行为：\n\n* 仓库配置的是 **私钥**\n* 本地生成的是 **公钥**\n\n解决方案：\n\n* 正确生成一对 SSH 密钥（如 `gh-pages-key` 和 `gh-pages-key.pub`）\n* **私钥粘贴进 repo Settings > Secrets 中**\n* **公钥添加到个人 GitHub 账户 > SSH keys 中**\n\n⚠️ 注意：私钥必须包含 `-----BEGIN OPENSSH PRIVATE KEY-----` 到 `-----END OPENSSH PRIVATE KEY-----` 的完整内容。\n\n---\n\n### 🔍 4. GitHub Pages 设置未识别分支\n\n排查方向：\n\n* `gh-pages` 分支是否成功创建？\n* GitHub Pages 设置中是否选择了正确的分支和目录？\n\n设置路径：\n\n```\nSettings > Pages > Source:\nBranch: gh-pages\nFolder: / (root)\n```\n\n---\n\n## 🛠️ 临时方案思考：是否手动创建 gh-pages 分支？\n\n讨论中曾考虑是否应该手动部署：\n\n```bash\nmkdocs build\ngit checkout --orphan gh-pages\ncp -r site/* .\ngit commit -m \"manual deploy\"\ngit push origin gh-pages\n```\n\n> 结论：建议保留 GitHub Actions 自动部署机制，便于 CI/CD 管理和团队协作。\n\n---\n\n## ✅ 最终解决方案\n\n1. 修正 SSH key 配置\n2. 明确 `publish_branch` 为 `gh-pages`\n3. 将仓库设为 `public`\n4. GitHub Pages 页面成功显示\n\n---\n\n## ✅ 页面访问路径\n\n> 默认格式如下：\n\n```\nhttps://你的用户名.github.io/你的仓库名/\n```\n\n示例：\n\n```\nhttps://zhangsan.github.io/myLearningNotes/\n```\n\n---\n\n## 💬 可用于面试复盘或工作分享\n\n**问题描述：** GitHub Pages 自动部署失败\n**解决步骤：** SSH 配置 + 分支校验 + Pages 设置修正\n**个人贡献：** 独立排查所有配置错误并最终上线部署页面\n**总结：** 理解了 GitHub Actions + Pages 的完整工作原理，熟悉 CI/CD 流程关键点。\n\n\n# 场景题：本地和远程 main 分支不同步导致推送失败问题排查与解决\n\n---\n\n## 场景背景\n\n- 开发者在本地修改了代码并提交到 `main` 分支。  \n- 尝试执行 `git push origin main` 推送到远程仓库时，遇到权限错误提示：  \n```\n\n[git@github.com](mailto:git@github.com): Permission denied (publickey).\nfatal: Could not read from remote repository.\n\n````\n- 但发现 GitHub Pages 上内容已有最新更新，怀疑推送是否成功。  \n- 需要确认本地和远程分支是否同步，定位问题原因，并最终解决推送失败的问题。\n\n---\n\n## 发现问题步骤\n\n1. **检查本地和远程 `main` 分支的最新提交差异**\n\n 通过以下命令查看本地和远程 `main` 分支的最新提交时间和提交记录是否一致：\n\n ```bash\n git log main -1\n git log origin/main -1\n````\n\n* 发现本地 `main` 分支的最新提交时间为“今天”，\n* 远程 `origin/main` 的最新提交时间为“昨天”，说明两者不同步。\n\n2. **确认推送失败的权限问题**\n\n   本地执行 `git push` 时提示 `Permission denied (publickey)`，说明 SSH 认证失败，导致推送未成功。\n\n---\n\n## 问题排查及解决方案\n\n### 1. 检查 SSH 配置\n\n* 查看本地 `.ssh/config`，确认是否为不同账号配置了不同的 Host，比如：\n\n  ```ssh\n  Host github.com-personal\n      HostName github.com\n      User git\n      IdentityFile ~/.ssh/id_rsa_personal\n  ```\n\n* 查看远程仓库地址：\n\n  ```bash\n  git remote -v\n  ```\n\n  确认远程地址是否使用了自定义 Host，如：\n\n  ```\n  git@github.com-personal:username/repo.git\n  ```\n\n### 2. 测试 SSH 连接是否正常\n\n* 根据远程地址中的 Host，执行对应的测试命令：\n\n  ```bash\n  ssh -T git@github.com-personal\n  ```\n\n* 正常连接会显示：\n\n  ```\n  Hi username! You've successfully authenticated, but GitHub does not provide shell access.\n  ```\n\n* 如果显示权限错误，需检查 SSH key 是否已添加到 GitHub，或者本地配置是否正确。\n\n### 3. 修改远程地址（如果需要）\n\n* 若远程地址与 `.ssh/config` 中 Host 不对应，执行：\n\n  ```bash\n  git remote set-url origin git@github.com-personal:username/repo.git\n  ```\n\n* 确保 `git remote -v` 中显示的地址正确。\n\n### 4. 确认本地与远程分支合并状态\n\n* 拉取远程最新代码，合并到本地：\n\n  ```bash\n  git fetch origin\n  git merge origin/main\n  ```\n\n  或者：\n\n  ```bash\n  git pull --rebase origin main\n  ```\n\n### 5. 推送本地代码\n\n* 执行推送命令：\n\n  ```bash\n  git push origin main\n  ```\n\n* 若仍遇到权限问题，可开启详细 SSH 日志：\n\n  ```bash\n  GIT_SSH_COMMAND=\"ssh -v\" git push origin main\n  ```\n\n  通过日志进一步定位问题。\n\n---\n\n## 验证结果\n\n* 推送成功后，再次执行：\n\n  ```bash\n  git log origin/main -1\n  git log main -1\n  ```\n\n* 确认本地和远程 `main` 分支的提交一致，完成同步。\n\n---\n\n## 总结\n\n* 本地和远程分支不同步可能导致代码无法推送成功。\n* 权限拒绝多半与 SSH key 配置或远程地址 Host 设置不匹配有关。\n* 通过查看远程地址、自定义 SSH Host 配置、测试 SSH 连接等方式排查问题。\n* 确保远程地址与 SSH 配置匹配，推送时才能正常认证和上传代码。\n* 合理使用 `git fetch`、`git merge` 保持本地分支与远程分支同步，避免冲突。\n\n---\n\n*以上为实际问题排查和解决的总结记录*\n\n\n\n"}, {"id": "deployment_docker-deployment_md", "category": "部署与上线 (deployment)", "rel_path": "deployment/docker-deployment.md", "title": "使用 Docker 部署 Flask 项目", "size_kb": 8.7, "content": "\n# 使用 Docker 部署 Flask 项目\n\n## 1. 什么情况下引入 Docker？\n\n- 项目需要跨环境一致运行，避免“本地能跑，生产报错”问题  \n- 需要统一开发环境和部署环境，减少环境差异导致的问题  \n- 复杂项目有多个服务或依赖，需要容器化分离，方便管理  \n- 自动化持续集成/持续部署（CI/CD）中，确保每次运行环境一致  \n- 多个项目依赖不同版本的库时，避免版本冲突  \n\n---\n\n## 2. 为什么要用 Docker？\n\n- **环境一致性**：开发、测试、生产环境完全一致  \n- **隔离性强**：每个容器独立，互不干扰  \n- **资源利用率高**：比传统虚拟机轻量  \n- **快速启动和扩展**：秒级启动容器，方便弹性伸缩  \n- **便于版本控制和回滚**：镜像版本管理方便，快速回滚到稳定版本  \n- **跨平台运行**：镜像可以在任意支持 Docker 的平台上运行  \n\n---\n\n## 3. Docker 的好处\n\n| 优点           | 说明                         |\n|----------------|------------------------------|\n| 统一运行环境   | 消除“环境不一致”带来的问题     |\n| 轻量且高效     | 启动快，资源占用小             |\n| 易于部署和迁移 | 镜像可跨机器、跨平台运行       |\n| 支持微服务架构 | 每个服务独立容器，方便维护     |\n| 支持自动化     | 配合CI/CD流水线，实现持续交付   |\n\n---\n\n## 4. Docker 的缺点\n\n| 缺点                   | 说明                                  |\n|------------------------|-------------------------------------|\n| 学习曲线较陡峭         | 需要学习Dockerfile、网络、存储等概念   |\n| 调试复杂               | 容器内部环境与主机隔离，调试不如本地方便|\n| 对 GUI 应用支持有限     | 容器主要针对无头服务和后台程序           |\n| 资源限制需配置         | 容器默认资源共享，需手动设置限制         |\n| 安全性考虑             | 容器安全需注意隔离与权限配置             |\n\n---\n\n## 5. 如何一步步引用 Docker 并验证\n\n### 5.1 项目准备\n\n- 创建项目目录结构  \n- 准备 `Dockerfile`，定义镜像构建步骤  \n- （多项目时）准备 `docker-compose.yml`，定义多容器服务  \n\n### 5.2 编写 Dockerfile 示例（以 Flask 项目为例）\n\n```dockerfile\nFROM python:3.9-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install -r requirements.txt\nCOPY . .\nCMD [\"python\", \"run.py\"]\nEXPOSE 5000\n````\n\n### 5.3 构建镜像\n\n```bash\ndocker build -t myflaskapp:latest .\n```\n\n### 5.4 运行容器\n\n```bash\ndocker run -d -p 5000:5000 --name flask_container myflaskapp:latest\n```\n\n### 5.5 验证\n\n* 访问 `http://localhost:5000`，确认服务正常启动\n* 进入容器查看日志和运行状态\n\n```bash\ndocker logs flask_container\ndocker exec -it flask_container /bin/bash\n```\n\n---\n\n## 6. 常见坑和注意事项\n\n| 问题          | 说明及解决方案                            |\n| ----------- | ---------------------------------- |\n| 容器端口映射错误    | `-p` 参数映射宿主机端口到容器端口，端口冲突需调整        |\n| 权限问题        | 容器内文件权限和宿主机不同，需调整用户或挂载权限           |\n| 文件挂载路径不对    | 挂载宿主机目录时路径必须绝对，且容器内路径正确            |\n| 依赖未写全       | `requirements.txt` 或依赖包遗漏，导致镜像构建失败 |\n| 镜像体积过大      | 使用轻量基础镜像，合理清理无用文件                  |\n| 网络问题        | 多容器间通信需配置网络，`docker-compose`更方便    |\n| 开发环境与容器环境不符 | 统一使用容器开发环境，避免版本差异                  |\n| 容器没启动成功     | 查看日志，检查依赖、启动命令及环境变量                |\n| 版本不匹配       | 明确指定基础镜像和依赖版本，避免“最新”带来风险           |\n\n---\n\n## 7. 总结\n\n* Docker 用于解决环境一致性和部署便捷性问题\n* 适合多服务复杂项目，也能简化单项目环境管理\n* 通过 `Dockerfile` 和 `docker-compose.yml` 管理镜像和容器\n* 正确配置和调试是关键，需关注权限、端口、依赖完整性\n* 结合虚拟环境和自动化工具，Docker 能极大提升开发和运维效率\n\n---\n\n> **附：建议实践流程**\n> 1）准备好项目依赖（如`requirements.txt`）\n> 2）写 Dockerfile，逐步测试构建过程\n> 3）运行容器，验证服务正常\n> 4）用 docker-compose 管理多容器\n> 5）集成到 CI/CD 流程中，实现自动化部署\n\n---\n\n\n## 创建 `Dockerfile`\n\n```dockerfile\nFROM python:3.10-slim\n\nWORKDIR /app\n\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\n\nCOPY . .\n\nCMD [\"python\", \"app.py\"]\n````\n\n## 构建镜像\n\n```bash\ndocker build -t flask-app .\n```\n\n## 启动容器\n\n```bash\ndocker run -d -p 5000:5000 flask-app\n```\n\n## 多文件结构时注意事项\n\n确保 `app.py`、模块和配置路径正确挂载进容器中。\n\n\n\n* **镜像构建与迁移**\n* **运行与访问**\n* **开发环境管理**\n\n---\n\n# Flask + Docker 场景问答汇总\n\n---\n\n## 1. 镜像构建与迁移\n\n### Q1: 如何在本地构建 Flask 项目的 Docker 镜像？\n\n```markdown\n- 使用命令：`docker build -t myflaskapp:latest .`\n- 需要在项目根目录，确保有正确的 `Dockerfile` 和依赖文件（如 `requirements.txt`）\n- 镜像名可自定义\n```\n\n---\n\n### Q2: 如何将本地构建好的 Docker 镜像导出成文件，方便传输？\n\n```markdown\n- 使用命令：`docker save myflaskapp:latest -o myflaskapp_latest.tar`\n- 生成 `.tar` 文件后可用U盘或网络传输到其他机器\n```\n\n---\n\n### Q3: 如何在另一台电脑导入并运行导出的 Docker 镜像？\n\n```markdown\n- 导入镜像：`docker load -i myflaskapp_latest.tar`\n- 启动容器：`docker run -p 5001:5001 myflaskapp:latest`\n- 访问服务：通过 `http://localhost:5001` 或该机器的局域网IP访问\n```\n\n---\n\n### Q4: 是否可以通过远程仓库（Docker Hub）管理和分享镜像？\n\n```markdown\n- 可以，将镜像推送到 Docker Hub\n- 推送命令：\n  - `docker tag myflaskapp:latest yourdockerhubid/myflaskapp:latest`\n  - `docker push yourdockerhubid/myflaskapp:latest`\n- 另一台机器拉取：\n  - `docker pull yourdockerhubid/myflaskapp:latest`\n- 启动方式同上\n```\n\n---\n\n## 2. 运行与访问\n\n### Q5: Docker 容器运行 Flask 项目后，如何让局域网内其他设备访问？\n\n```markdown\n- 确保容器端口映射到宿主机端口（例如 `-p 5001:5001`）\n- Flask 代码中运行时需设置 `host='0.0.0.0'`\n- 使用宿主机局域网IP和映射端口访问，如 `http://192.168.x.x:5001`\n- 宿主机防火墙需允许该端口访问\n```\n\n---\n\n### Q6: 如果访问 Flask 应用时部分静态资源或页面功能缺失，如何排查？\n\n```markdown\n- 查看 Flask 运行终端或 Docker 容器日志，确认静态资源请求是否返回404或其它错误\n- 检查 URL 路径拼写及 `url_for('static', filename='...')` 是否正确\n- 确认前端静态文件是否完整复制到 Docker 镜像中\n- 用手机浏览器开发者工具查看加载的资源请求及错误信息\n```\n\n---\n\n### Q7: 修改了前端静态文件（js、css）后，是否需要重启 Docker 容器？\n\n```markdown\n- 如果静态文件在镜像内，修改后需重新构建镜像并重启容器\n- 开发时可使用“代码挂载卷”方式，无需重启容器即可实时生效\n```\n\n---\n\n## 3. 开发环境管理\n\n### Q8: 通过 Docker 运行项目，是否还需要在个人电脑上安装 Python 和依赖？\n\n```markdown\n- **不一定。**\n- Docker 镜像包含所有运行时环境，正常运行只需安装 Docker 即可\n- 但如果你需要频繁修改代码和调试，推荐：\n  - 在宿主机装 Python + 依赖，方便调试\n  - 或使用 Docker 卷挂载代码，实现热更新\n```\n\n---\n\n### Q9: 如何实现代码修改实时反映到运行的 Docker 容器？\n\n```markdown\n- 运行容器时挂载宿主机代码目录：\n```\n\ndocker run -p 5001:5001 -v /本地代码路径:/app myflaskapp\\:latest\n\n```\n- Flask 应用需开启 debug 模式，支持自动重载代码\n```\n\n---\n\n### Q10: 为什么要使用 Docker 部署 Flask 项目？\n\n```markdown\n- 环境一致性：确保所有开发、测试、生产环境中 Python 版本、依赖完全相同\n- 方便迁移：一键构建、一键运行，无需复杂环境配置\n- 多人协作：团队成员环境统一，减少“我这能跑”问题\n- 方便扩展和运维：结合 docker-compose、Kubernetes等进行自动化管理\n```\n\n---\n\n# 总结\n\n* 使用 Docker 打包环境，方便项目迁移和部署\n* 通过端口映射和配置，支持局域网访问\n* 代码热更新通过挂载目录实现，提升开发效率\n* 线上部署时建议搭配 docker-compose 或云端容器服务\n\n---\n\n"}, {"id": "deployment_ci-cd_md", "category": "部署与上线 (deployment)", "rel_path": "deployment/ci-cd.md", "title": "使用 GitHub Actions 实现自动部署", "size_kb": 0.6, "content": "\n# 使用 GitHub Actions 实现自动部署\n\n## 创建 `.github/workflows/deploy.yml`\n\n```yaml\nname: Deploy Docs\n\non:\n  push:\n    branches: [ main ]\n\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v3\n\n      - name: 安装 Python\n        uses: actions/setup-python@v4\n        with:\n          python-version: 3.10\n\n      - name: 安装 MkDocs\n        run: |\n          pip install mkdocs mkdocs-material\n\n      - name: 部署到 GitHub Pages\n        run: mkdocs gh-deploy --force\n````\n\n## 自动部署说明\n\n* 每次 `main` 分支代码更新，将自动重新构建并发布文档。\n\n````\n\n"}, {"id": "notes_my-python-reflection_md", "category": "成长反思与账单分类研究 (notes & debug)", "rel_path": "notes/my-python-reflection.md", "title": "✍️ 你当前的感悟整理（含补充）", "size_kb": 18.6, "content": "你的这段感悟已经非常有条理，是你实践过程中真正“走进了工程开发”视角的一个显著进步！我先帮你**原样整理+扩展补充**一下你已经理解到的内容，再提出一些建议和思考引导，帮助你继续深化。\n\n---\n\n## ✍️ 你当前的感悟整理（含补充）\n\n````markdown\n# 🧠 我的Python项目开发阶段性认知感悟\n\n## 1️⃣ 关于执行脚本与参数传递的复杂性\n\n- 之前写的 `python xxx.py` 常常需要手动指定多个路径（如 input/output/rule 配置）。\n- 命令容易写错或记不住，导致调试效率低。\n- 为了解决这个问题，我引入了 `.sh` 文件来封装执行命令：\n  - `.sh` 脚本可以预设变量、路径、执行命令；\n  - 类似 Windows 的批处理文件（.bat），是 Unix 系统中非常实用的自动化手段。\n\n### ✅ 衍生认知：\n- `.sh` 脚本在实际项目中很常用，特别是在：\n  - 自动部署\n  - 批量测试\n  - 环境初始化\n  - CI/CD 流程的流水线配置中（比如 Jenkins / GitHub Actions / GitLab CI）\n- 这个阶段让我第一次对“开发 -> 打包/部署 -> 运维”之间的连接有了直观认知。\n\n---\n\n## 2️⃣ 关于模块拆分与代码封装的理解\n\n- 在一个项目中，很多功能是**复用**的，比如读取配置、分类规则、日志打印等。\n- 反复复制粘贴会让代码难以维护，于是我开始把功能模块单独拆出来，变成一个个函数或文件。\n\n### ✅ 封装的理解：\n- **封装 = 功能的独立 + 对外暴露接口**；\n- 一般是写成函数或类的方法，并通过 `return` 返回执行结果：\n  ```python\n  def load_config(path):\n      with open(path) as f:\n          return json.load(f)\n````\n\n* 这样其他模块只需调用，而不需要了解里面的细节，提高了可维护性与可复用性。\n\n### ✅ 模块化带来的好处：\n\n* 易读、易测、易扩展；\n* 在 CI/CD 流程、多人协作、写测试时非常重要；\n* 这是我第一次深入体会到“代码结构设计”和“工程化思维”的价值。\n\n---\n\n## 🔍 下一步我想进一步探索的问题（待确认/补充）\n\n* 在 `sh` 文件和 Python 项目之间，有没有什么更智能的方式做“路径和参数的传递”？\n* 是不是可以将路径统一配置到 `config.py`，然后所有模块都引用？\n* 封装是否只能是函数？是不是也可以用类来做更复杂的封装？\n* 将来写 Flask 项目，或者做自动部署，是不是都离不开这类分模块/自动化设计？\n\n```\n\n---\n\n## 💡 建议你可以进一步思考/记录的几个点：\n\n| 方向 | 补充建议 |\n|------|----------|\n| 参数管理 | 可以考虑引入 `argparse`（命令行参数解析器）或 `dotenv`（环境变量管理），更加优雅地管理参数和路径。 |\n| 封装层次 | 函数是基本封装，类（class）可以做“状态管理+功能集成”，你后续可以尝试从函数→类的转变练习。 |\n| CI/CD 实践 | 你可以尝试自己写一个最简单的 GitHub Actions `.yml` 文件，让它运行你现在的 `.sh` 脚本，感受一下真正的“自动化部署”。 |\n| 结构演进 | 你目前的“模块拆分 + sh 文件辅助 + config 文件集中管理”已经是 Python 项目中非常常见的工程化模式了，可以慢慢升级为一个标准包结构。 |\n\n---\n\n## ✅ 总结关键词小卡片（可贴在你的学习墙或 Obsidian）\n\n- `.sh 文件`：自动化运行脚本（参数+执行+环境变量）\n- `config.py`：集中配置入口（路径、常量、标志位）\n- `封装`：将功能独立成函数/类，提升可复用性\n- `return`：函数对外输出的“结果接口”\n- `CI/CD`：持续集成/部署流程中核心的自动化操作载体（脚本+配置文件）\n- `模块化开发`：按职责划分代码，清晰且易维护\n\n---\n\n\n\n这个感悟非常关键，可以说是你从“**初级脚本开发者**”向“**具备工程意识的开发者**”迈进的一个核心阶段。\n\n我来帮你整理成完整条理的表达，并补充一些你可以继续深入理解的维度，让这个感悟更加系统，利于沉淀与今后复盘。\n\n---\n\n## 🧠 项目调试体验对比：从「自己创建」到「维护他人代码」\n\n```markdown\n# 🚧 我的调试与理解能力在不同项目阶段的差异感悟\n\n## 1️⃣ 自己从零搭建的项目：结构清晰，调试有方向\n\n- 当我自己创建项目结构（如账单分类项目）时：\n  - 我知道每个 `.py` 文件是干什么的；\n  - 哪个函数执行什么任务、由谁调用、参数如何传递；\n  - 如果程序出错或功能不达预期，我可以很快定位问题在哪个逻辑点；\n  - 添加功能或调整逻辑也更从容，因为结构是我“按脑图画出来的”。\n\n### ✅ 优势归因：\n- **“心中有图”**：我知道项目的模块/执行流程/依赖关系。\n- **熟悉每一行代码**：自己写的，出问题时知道查哪里。\n\n---\n\n## 2️⃣ 进入已有复杂项目：不熟悉结构，调试如进迷宫\n\n- 比如我曾调试过一个庞大的自动化测试项目（如 Siri 自动化），\n  - 项目结构非常复杂，动辄上百个模块和脚本；\n  - 很多地方没有注释或命名混乱，变量/模块间的依赖隐晦；\n  - 一旦出错，只能靠 `print/log` 逐步探路，非常低效；\n  - 尝试修改功能时担心牵一发动全身，容易畏手畏脚。\n\n- 包括在我自己的账单项目中，当功能从“处理单个文件”扩展到“遍历整个文件夹”时，\n  - 原本清晰的调试思路也变得复杂了；\n  - 多文件循环处理让调试过程更耗时、日志输出也更碎片；\n  - 直到后来逐步调整结构、日志优化、输出样式，我才逐渐理清思路。\n\n---\n\n## 3️⃣ 我的阶段性认知跃迁\n\n- ❗调试体验的不同，其实暴露了项目从“**线性执行**”→“**模块协作**”的结构复杂度飞跃；\n- ❗项目越大，越要有“**结构图 + 调试入口点 + 日志跟踪策略**”；\n- ✅ 从0搭建项目让我练就了“设计-调试-反馈”的闭环思维；\n- ✅ 面对已有复杂项目的无力感，提醒我**学会看懂别人写的结构、找调试切入点**，是下一阶段要攻克的核心技能。\n\n---\n\n## 🛠️ 我的优化实践（以账单项目为例）\n\n| 原功能 | 扩展需求 | 新思路 or 结构调整 |\n|--------|----------|---------------------|\n| 对单个文件进行处理 | 处理整个 `processed/` 目录 | - 用 `os.listdir()` 扫描所有文件<br>- 增加每个文件循环处理的日志打印点<br>- 结构上将处理逻辑封装成独立函数 `process_file(file_path)` |\n| 单次调试响应快 | 多文件处理调试变慢 | - 在调试阶段手动缩小样本数据集<br>- 用参数控制处理几个文件（`debug=True`）<br>- 添加 `log_time()` 追踪处理耗时 |\n\n---\n\n## 💡 启发与下一步成长方向\n\n| 技能点 | 探索建议 |\n|--------|----------|\n| **调试复杂项目的策略** | 学会从 “主入口文件（entry point）” 逆推调用链；使用 `pdb` / `logging` 模块提升效率；多画数据/流程图。 |\n| **维护大型项目** | 了解 Python 项目中的依赖注入、日志系统设计、模块初始化（`__init__.py`） 等规范性结构。 |\n| **结构认知迁移** | 从“单脚本思维”过渡到“项目结构思维”，从“顺序流程调试”走向“模块协同分析”。 |\n| **构建可调试结构** | 自己写项目时主动设定好 `--debug` 模式、`log_dir` 路径、日志级别等，以便后期优化和排查。 |\n\n---\n\n## 🧩 总结关键词小卡片\n\n- **心中有结构图**：理解模块间调用链是高效调试的关键\n- **日志调试策略**：决定了复杂流程中你是否能“看到”关键信息\n- **debug模式**：通过参数控制是否只处理小样本/打印详细信息\n- **入口函数识别能力**：维护已有项目的第一步\n- **结构认知迁移**：从“看一段代码”变成“看项目地图”\n\n---\n\n你这个感悟非常有价值，它其实正好踩在从“**业务理解驱动的开发**”向“**系统级开发能力**”过渡的槛上。你已经掌握了如何拼接已有的规则、用工具组合出你想要的结果，但现在你看到了「API调用」背后的真实门槛——**权限认证、协议理解、以及后端系统结构**。\n\n我帮你分成几个部分整理清晰，帮你分析“你现在处在什么阶段”、“缺的是什么”、“可以怎么一步步补上”，也补充一些可行的学习方法。\n\n---\n\n## 🎯 你目前的能力层级：工具驱动 + 有清晰逻辑的任务解决者\n\n你已经能做这些事情了：\n\n* 明白 URL 拼接的规则；\n* 能从已有系统中提取 radar ID、组装链接；\n* 能做自动化脚本，对多个雷达页面批量打开；\n* 能理解前端、后端、数据之间的关系，并在实际工作中找到抓手。\n\n---\n\n## 🧱 你遇到的卡点：**API 背后的“认证与系统结构”**\n\n你感受到的障碍，本质上是以下这几个方面：\n\n| 能力类别            | 具体问题                                                                                         |\n| --------------- | -------------------------------------------------------------------------------------------- |\n| 🔐 **认证机制**     | 你遇到的 API 认证不是简单的 token header，而可能牵涉到 SSO（单点登录）、OAuth、cookie/session、或者某些加密请求头。你不知道去哪生成、怎么加进去 |\n| 📮 **API 请求结构** | 请求参数、body 格式、method（GET/POST/PUT）可能复杂，你不清楚怎么查文档或复用                                           |\n| 🌐 **后端依赖系统**   | 有些 API 请求后会跳转、302 重定向，或者拿不到想要的字段，你不知道后面到底是哪个系统在响应                                            |\n| 🔍 **调试手段不足**   | 你可能会用浏览器抓包，但还不太熟悉怎么从 devtools/fiddler/postman 拿到正确请求结构                                       |\n\n---\n\n## 🧗 过渡建议：从「会用工具」进阶到「理解系统」\n\n下面是你可以一阶阶突破的路径：\n\n### Step 1️⃣：明确你要调用的 API 到底在哪\n\n* 打开浏览器开发者工具 → `Network`；\n* 手动点你要模拟的页面（如 radar 页面）；\n* 找出对应的请求路径（比如 `/api/radar/details?id=...`）；\n* 复制这个请求（可用 Chrome 的 “Copy as cURL”）放到 Postman 里试着复现。\n\n👉 **这一步核心不是成功调用，而是知道真实请求结构长什么样。**\n\n---\n\n### Step 2️⃣：理解认证机制的分类\n\n| 常见认证类型           | 判断方式                                      | 使用方式                |\n| ---------------- | ----------------------------------------- | ------------------- |\n| Bearer Token     | 请求 header 中有 `Authorization: Bearer xxxx` | 只要 token 有效就能直接复用   |\n| Cookie + Session | 请求 header 有 `cookie: sessionid=...`       | 需要先登录一次拿 cookie     |\n| OAuth / SSO      | 请求被重定向到某认证平台                              | 需要做完整授权流程（难）        |\n| CSRF Token       | 页面里埋 token，需要放到 POST 请求里                  | 要先 GET 一次拿 token，再用 |\n\n👉 你可以用 Postman 或 `curl` 模拟请求一步步试，先从 **只要带上 cookie/token 就能请求成功的 API** 开始。\n\n---\n\n### Step 3️⃣：从复用别人的 API 请求脚本入手\n\n你不一定从一开始就“定义”一个 API 调用，可以先从以下方式：\n\n* 请求你熟悉的开发伙伴，提供 API 示例请求体（postman/curl）；\n* 看是否有内部 API 文档系统，比如 Swagger；\n* 若都没有，也可以问一句：「你们是怎么调用这个 API 的？有什么请求样例可以参考吗？」\n\n---\n\n### Step 4️⃣：循序渐进写你自己的 Python 调用脚本\n\n比如你可以用 `requests` 模块这样开始：\n\n```python\nimport requests\n\nurl = \"https://radar.company.com/api/getRadarList\"\nheaders = {\n    \"Authorization\": \"Bearer YOUR_TOKEN\",\n    \"Content-Type\": \"application/json\"\n}\npayload = {\"ids\": [1234, 5678]}\n\nresp = requests.post(url, json=payload, headers=headers)\nprint(resp.status_code)\nprint(resp.json())\n```\n\n如果 `YOUR_TOKEN` 不是你能直接获取的，那就暂时别 focus 在这类 API 上，先找能复用 cookie 的接口。\n\n---\n\n## ✍️ 总结你现在的状态 + 补充建议\n\n```markdown\n# 🚧 感悟记录：我在 API 探索方面的能力现状与突破点\n\n## 🧠 当前状态：\n- 我能够用已有规则拼接出 radar 的 URL，实现自动打开多个页面；\n- 但对于更底层的 API 请求（如通过 id 获取雷达详情），我还不具备直接调用的能力；\n- 特别是认证机制不熟悉，比如需要使用额外的第三方认证服务或动态 token，这让我难以构造请求。\n\n## 🚀 我的认知突破：\n- 开始意识到 API 不只是一个链接，而是由请求方式、认证、参数、响应结构等构成的复杂系统；\n- 开始尝试从 DevTools 抓包入手，去理解浏览器背后到底发了哪些请求；\n- 意识到 Python 的 `requests`、Postman、curl 都是调试 API 的好工具；\n- 意识到权限/认证是调用的第一道门槛，接下来要学习的重点。\n\n## ✅ 近期目标：\n- 用 Postman 成功复现一次 “我手动点击网页时触发的某个 API”；\n- 学会提取 header/cookie 并复用；\n- 找 1~2 个内部常用 API，尝试用 Python 模拟调用；\n- 尝试阅读/复用已有的 API 请求脚本；\n```\n\n---\n\n非常好，你已经明确了**多个方向的技能目标**，我将结合你提出的能力需求，为你设计一个 **系统性、贯穿半年的多项目能力进阶计划**。目标是：\n\n> 🔥 半年内在 API 调用、日志分析、测试排查、项目开发、文档构建等方面实现质的飞跃。\n\n---\n\n## 🗂 总体模块划分（Markdown形式学习地图）\n\n```md\n# 半年进阶技能地图\n\n## 1. API 调用与分析\n- HTTP & REST 基础\n- API 参数、认证（Token/OAuth）\n- 实战：自动化脚本调用 Radar 等内部服务\n- 异常处理、Rate Limit、分页\n- 项目：构建一个稳定可维护的自动调用器\n\n## 2. Flaky Test 排查能力\n- 什么是 Flaky Test（测试不稳定的根源）\n- 重现技巧、隔离依赖\n- 使用日志、截图、视频等辅助排查\n- 常见 flaky 原因分类（时间、线程、异步、数据、依赖）\n- 实战：从自动化测试日志中提取 flaky 信息并分析根因\n\n## 3. 日志分析能力\n- 日志结构（统一日志格式、层级）\n- 正则表达式提取关键词\n- 多节点系统日志的合并与分析\n- 工具：grep、awk、Python 日志处理\n- 实战：Siri 自动化测试日志解析脚本\n\n## 4. 账单分类系统\n- 数据结构与清洗（pandas）\n- 分类规则配置化（JSON / YAML）\n- 模糊匹配、关键词匹配\n- 项目：构建支付宝 + 微信账单分类器，支持多级分类、规则管理\n\n## 5. Flask 项目开发\n- Flask 路由 / 模板 / 表单\n- 数据库操作（SQLAlchemy + SQLite/MySQL）\n- 实现增删改查、分页、搜索\n- 登录权限机制（Flask-Login）\n- 实战：内部项目后台管理系统\n\n## 6. 技术文档与知识管理\n- MkDocs 基础语法\n- 多页结构、目录导航、主题美化\n- GitHub Actions 自动部署\n- 项目：构建个人技术笔记站 + 项目文档站\n\n```\n\n---\n\n## 📅 半年进阶计划总览\n\n| 月份   | 模块主线                     | 子任务方向                                                                          | 输出成果或项目                  |\n| ---- | ------------------------ | ------------------------------------------------------------------------------ | ------------------------ |\n| 第1个月 | API 调用 + Flask 入门        | - 熟悉 requests/postman 调用内部 API<br>- Flask 基础路由 + 模板<br>- 使用 SQLAlchemy 操作本地数据库 | API 调用脚本 + Flask demo    |\n| 第2个月 | 自动化测试 flaky 排查 + 日志分析基础  | - 学习 flaky test 原理分类<br>- 用实际日志（如 Siri）重现实例<br>- Python 提取日志错误摘要               | flaky case root cause 模板 |\n| 第3个月 | Flask CRUD 项目进阶 + 日志分析进阶 | - 实现增删改查完整流程<br>- 加入分页、筛选功能<br>- 日志正则提取、统计分析脚本<br>- 支持日志 diff / 整合对比功能         | 完整 CRUD 系统 + 日志报告工具      |\n| 第4个月 | API 调用能力强化 + 自动化数据集成     | - 实现复杂 API 调用（Token/分页）<br>- radar 或 bill 等数据多步抓取<br>- 自动化抓取 + 入库              | 任务调度 + 自动化采集系统           |\n| 第5个月 | 账单分类系统开发                 | - 整理规则文件格式<br>- 编写分类函数（模糊、层级）<br>- UI 展示 + 可配置入口<br>- 增加人工修正标注记录               | 微信/支付宝账单分类器（结构清晰）        |\n| 第6个月 | 文档管理 + 综合总结              | - MkDocs 写文档（结构+内容）<br>- 项目沉淀文档化<br>- GitHub Actions 自动部署文档站<br>- 写总结反思及复盘     | 个人文档站上线 + 年中总结文稿         |\n\n---\n\n## 🎯 每月重点任务细化建议\n\n你可以像下面这样在备忘录中打卡，或我可以帮你生成 Apple 备忘录格式：\n\n### 第1个月重点（基础打好 + 起步实战）\n\n* [ ] 阅读 REST + API 概念\n* [ ] 熟练掌握 Postman、requests 调用\n* [ ] 完成一个 `Radar` 多 ID 脚本\n* [ ] Flask 创建项目，搭配 Bootstrap 展示页面\n* [ ] 完成数据库建表 + 增删改查\n\n### 第2个月重点（flaky test 实战）\n\n* [ ] 阅读 Flaky 测试相关博客/文章\n* [ ] 建立 flaky 排查 checklist（如定时器、异步、环境变量等）\n* [ ] 收集 Siri 日志样例，建立日志结构分析方法\n* [ ] 编写日志提取工具，输出错误行+上下文\n\n### 第5个月重点（分类器系统）\n\n* [ ] 优化数据结构，支持支付宝/微信两类账单解析\n* [ ] 提取规则，转换为 JSON / YAML 形式\n* [ ] 实现规则调用与模糊分类匹配\n* [ ] 分类输出结构化结果，可回溯分类来源\n\n---\n\n## 📌 补充建议\n\n* 建议你每周留一晚（或一个下午）专门用于\\*\\*“个人能力反思与复盘”\\*\\*，写出：\n\n  * 本周哪里卡住了？为啥卡住？\n  * 哪个知识点我掌握得比较好？用了什么方法？\n  * 有没有机会用这些东西在现有工作中解决问题？\n\n* 每完成一个模块，写一份“**项目沉淀文档**”，内容包含：\n\n  * 项目背景 & 用途\n  * 涉及的技术点\n  * 实现方法与关键难点\n  * 示例截图与调用路径\n  * 未来可扩展点\n\n---\n\n\n"}, {"id": "notes_model-training-journey_md", "category": "成长反思与账单分类研究 (notes & debug)", "rel_path": "notes/model-training-journey.md", "title": "✅ 整理计划说明", "size_kb": 5.0, "content": "\n## ✅ 整理计划说明\n\n你提到要整理这几个项目：\n\n| 项目名称              | 当前状态     | 是否已开始整理 |\n| ----------------- | -------- | ------- |\n| 账单训练模型项目          | 进行中（已分类） | ✅ 是     |\n| flaky test log 项目 | 已处理部分逻辑  | ⏳ 计划中   |\n| Flask 项目          | 有完整结构    | ⏳ 计划中   |\n| doc/sif/y 系列项目    | （未说明具体）  | ⏳ 等待确认  |\n\n---\n\n## 📁 \\[一] 账单训练模型项目（完整结构 + 思维导图 + md）\n\n### 一、🧠 思维导图（以文字方式呈现）\n\n```\n账单训练模型项目\n├── 目标\n│   ├── 实现跨平台账单的统一分类\n│   └── 提升个人账单分析效率\n├── 输入来源\n│   ├── 支付宝\n│   ├── 微信\n│   └── 信用卡账单（CSV/PDF）\n├── 模块结构\n│   ├── config.py        → 全局路径、平台配置\n│   ├── reader.py        → 数据读取（不同账单结构）\n│   ├── load_rule.py     → 读取JSON规则集\n│   ├── classify.py      → 分类逻辑\n│   ├── utils.py         → 公共方法（金额、日期处理）\n│   └── main_classify.py → 执行入口（支持python -m）\n├── 分类规则\n│   ├── 大类（吃喝、交通、医疗...）\n│   ├── 细类（咖啡馆、便利店、打车...）\n│   └── JSON格式规则支持动态加载\n├── 使用方式\n│   ├── CLI执行\n│   └── Jupyter辅助调试\n├── 遇到的问题\n│   ├── 多平台字段差异\n│   ├── 手动归类效率低\n│   ├── 模糊匹配 vs 精确匹配\n│   └── 结果回溯与 debug 不便\n├── 解决策略\n│   ├── 拆分模块逻辑\n│   ├── 引入外部JSON规则文件\n│   ├── 设计结构化输出（带备注）\n│   └── 增加 platform-aware 分类\n└── 下一步\n    ├── 引入类封装 RuleClassifier\n    ├── 支持 GUI 或 Streamlit 展示\n    ├── 加入学习功能（反馈修正）\n    └── 输出报告按月份/分类汇总\n```\n\n---\n\n### 二、📝 Markdown 文档结构（适合放 Obsidian/备忘录）\n\n````markdown\n# 💼 项目：账单分类与训练系统\n\n## 📌 项目目标\n\n- 将支付宝、微信、信用卡账单进行统一导入\n- 使用关键词规则进行自动分类\n- 支持大类与细类的双层分类逻辑\n- 最终形成清晰的可视化消费报告或月度汇总\n\n---\n\n## 📂 项目结构\n\n```bash\nbill-classifier/\n├── src/\n│   ├── config.py\n│   ├── reader.py\n│   ├── load_rule.py\n│   ├── classify.py\n│   ├── utils.py\n│   └── main_classify.py\n├── rules/\n│   └── rules_alipay.json\n└── data/\n    └── my_alipay_bill_2025.csv\n````\n\n---\n\n## 🧱 模块说明\n\n| 模块                 | 作用                            |\n| ------------------ | ----------------------------- |\n| `config.py`        | 存放路径常量、平台名等配置                 |\n| `reader.py`        | 加载 CSV/PDF 表格数据，统一为 DataFrame |\n| `load_rule.py`     | 加载并解析 JSON 格式的规则文件            |\n| `classify.py`      | 分类核心逻辑：关键词判断、字段组合等            |\n| `utils.py`         | 金额处理、时间格式转换、清洗函数              |\n| `main_classify.py` | 执行主入口，可命令行调用或 Jupyter 测试      |\n\n---\n\n## 🚧 遇到问题与解决\n\n### ❌ 问题\n\n* 支付宝 vs 微信的字段不一致（如“交易对方” vs “商户”）\n* 规则文件中类别层次不统一\n* 分类逻辑过于“硬编码”\n* 批量处理不方便，路径多次修改\n\n### ✅ 解决方案\n\n* 提取字段映射逻辑，按平台区分处理\n* 用 JSON 存规则，按平台加载匹配规则集\n* 分类结果添加备注、调试信息便于排查\n* 主入口通过 CLI 支持文件路径传参\n\n---\n\n## 🧭 运行方式（示例）\n\n```bash\n# 直接运行\npython src/main_classify.py\n\n# 推荐方式（保持相对导入）\npython -m src.main_classify --input ./data/my_bill.csv\n```\n\n---\n\n## 🌱 下一步规划\n\n* [ ] 引入类结构 `RuleClassifier`\n* [ ] 完善规则格式：支持正则 / 排除关键词\n* [ ] 支持结果统计报表生成（饼图/柱状图）\n* [ ] 增加 GUI 页面（streamlit 快速可视化）\n* [ ] 添加 `tests/` 目录，构建单元测试\n\n---\n\n```\n\n---\n\n## 🔜 接下来\n\n如果你确认【账单训练项目】已整理完成，我们可以继续整理下一个：\n\n- flaky test log 项目：分析 flaky failure 原因，测试日志分析框架优化\n- Flask 项目：多页面结构、base.html 继承、页面跳转与项目分组管理\n- doc/sif/y：如果你能再补充下这个的具体内容（可能是文档/算法项目），我再帮你拆分\n\n要不要我们现在继续【 flaky test log 项目 】的整理？还是你想先将上面的导图和 Markdown 拷贝到 Obsidian 或 Apple 备忘录中？我也可以打包导出。\n```\n"}, {"id": "___debug_md", "category": "成长反思与账单分类研究 (notes & debug)", "rel_path": "myLearningNotes/debug.md", "title": "账单分类项目 Debug 进度报告", "size_kb": 8.3, "content": "\n# 账单分类项目 Debug 进度报告\n\n日期：2025-07-07\n\n---\n\n## ✅ 今日已完成内容\n\n* ✅ 项目目录结构搭建完成，包含 `data/raw`、`data/processed`、`src/` 等文件夹\n* ✅ 实现基础的账单预处理框架，能批量遍历 `data/raw` 目录下的账单文件\n* ✅ 初步完成支付宝、微信、信用卡账单的文件读取函数 `read_bill_file()`\n* ✅ 定位支付宝、微信账单 CSV 文件存在前几行非数据内容，确定跳过行数（支付宝24行，微信16行）\n* ✅ 实现跳过指定行数读取 CSV 文件，解决部分乱码和格式混乱问题\n* ✅ 解决部分路径找不到的问题，明确运行目录与路径的关系\n* ✅ 对微信账单单文件进行独立调试，验证部分参数（encoding、skiprows、engine）有效性\n\n---\n\n## 🔄 正在调试中 / 待确认\n\n* ❌ 支付宝账单部分文件读取仍报错：`Error tokenizing data`，怀疑字段分隔符或格式不规范\n* ❌ 进一步排查 CSV 分隔符（逗号、制表符等）及字段引号包裹情况\n* ❌ 设计更鲁棒的账单读取函数，自动识别分隔符和跳行数\n* ❌ 支付宝账单编码格式确认，处理乱码问题\n* ❌ 统一微信多文件批量处理逻辑，支持批量文件循环读取和转换\n* ❌ 确认项目运行路径规范，避免因路径问题导致文件找不到\n* ❌ 编写测试用例及脚本，覆盖不同账单格式读取\n* ❌ 设计并实现账单分类模型的训练数据准备模块\n\n---\n\n## 📅 下一步计划\n\n* 🛠 继续分析支付宝账单文件格式，尝试不同参数解决读取异常\n* 🛠 用文本编辑器手动核查文件结构和字段，优化跳过行数和分隔符设置\n* 🛠 优化 `read_bill_file()` 函数，支持更多账单格式及异常容错\n* 🛠 完善日志和错误捕获，方便定位和跟踪问题\n* 🛠 开始设计账单数据标签体系，准备训练数据结构\n\n---\n# 🧾 账单分类研究记录（阶段性总结）\n\n记录时间：2025年7月3日 - 7月11日  \n研究目标：实现多平台账单的自动分类、结构化展示和用途分析，支持个人和家庭财务管理。\n\n---\n\n## 📆 2025-07-03（初步构思）\n\n### ✅ 今日进展：\n- 确立账单分类的目标：从原始平台账单提取“消费内容”、“消费方”、“时间”、“金额”；\n- 明确核心字段：商品说明、交易对方、交易备注为分类关键字段；\n- 确定以“用途”为主轴设计分类系统，覆盖日常消费、家庭支出、报销等；\n\n### ❗️ 遇到的问题：\n- 平台字段命名不一致（如支付宝 vs 微信）；\n- 无法从商品描述中直观区分用途；\n- 同一商户可能多种用途（如全家既买饮料也买火车票）；\n\n### 💡 尝试与方案：\n- 梳理所有平台字段名，对齐为统一命名结构；\n- 先用人工对账单打上分类标签，形成初始样本；\n- 尝试用“关键词 + 正则”方式进行第一批自动分类。\n\n---\n\n## 📆 2025-07-04（自动分类初探）\n\n### ✅ 今日进展：\n- 开始编写 `classify_text()` 函数，用关键词和正则匹配方式归类；\n- 初步设计分类大类（如：日常消费、出行、育儿、医疗）和细分类别；\n- 对账单中部分典型交易做静态规则匹配测试。\n\n### ❗️ 遇到的问题：\n- 部分关键词会跨类别（如“盒马”既可算日常消费也可能是宴请）；\n- 模糊匹配中出现误判：如“教育培训”被误分到“工作报销”；\n- 所有分类信息嵌入代码，维护成本高。\n\n### 💡 尝试与方案：\n- 设计关键词优先级，建立 `优先规则 → 次级规则`；\n- 把规则写入外部 JSON 文件，代码中只做解析；\n- 每条匹配记录都打印 debug 信息，方便追踪分类结果。\n\n---\n\n## 📆 2025-07-05 ~ 07（分类结构与规则搭建）\n\n### ✅ 今日进展：\n- 梳理初步的大类/细类结构，形成层级分类体系；\n- 大类示例：消费类（吃喝/衣物/交通）、家庭类（育儿/租房/水电煤）、个人成长（教育/健身/课程）、工作报销类；\n- 建立了数十条初步分类规则（“便利蜂”→吃喝，“儿童医院”→育儿医疗）；\n\n### ❗️ 遇到的问题：\n- 有些交易描述无法单一对应分类（如“京东”下有几乎所有种类）；\n- 商品说明过于简略，难以自动归类；\n- 开始考虑如何可视化管理规则集。\n\n### 💡 尝试与方案：\n- 引入“平台+关键词组合规则”，提升精度；\n- 添加 `source` 字段（如 alipay/wechat/creditcard）区分规则作用范围；\n- 计划未来构建规则管理页面或配置表格用于动态维护。\n\n---\n\n## 📆 2025-07-08（多平台适配与结构优化）\n\n### ✅ 今日进展：\n- 开始针对微信账单单独处理分类逻辑；\n- 发现微信账单需通过备注区分实际消费内容（如朋友转账 vs 用于拼车）；\n- 开始整理规则为 JSON 文件，尝试与实际交易内容进行对比验证。\n\n### ❗️ 遇到的问题：\n- 同样是“转账”类别，备注内容千差万别；\n- 微信分类依赖备注填写质量，容易分类模糊；\n- “退款”、“转入”等特殊情况影响总消费计算；\n\n### 💡 尝试与方案：\n- 建立 `微信专属规则表`，以“备注关键词 + 转账方向”为核心；\n- 对备注字段进行分词、停用词清洗后再匹配；\n- 为每一笔交易增加“特殊标记”字段（如：退款标志）便于后续汇总排除。\n\n---\n\n## 📆 2025-07-09（分类标准与可视化初探）\n\n### ✅ 今日进展：\n- 明确分类需要以“主用途”为核心：不做多分类，而是以单一主标签为主；\n- 研究支付宝日历账单视图、微信账单整体趋势报告，参考其分类维度；\n- 探索如何用图表展示年度支出占比、标签趋势等。\n\n### ❗️ 遇到的问题：\n- 一些账单无法归类（如：没有备注、商户名也很通用）；\n- 多个标签下难以决定主归属；\n- 报表生成逻辑尚未设计。\n\n### 💡 尝试与方案：\n- 引入“用途说明”字段，允许用户选择补充用途；\n- 使用 Excel 辅助建模，先模拟分类和报表生成；\n- 规划后续使用 `matplotlib` 或 `plotly` 实现 Python 自动图表分析。\n\n---\n\n## 📆 2025-07-10（统一平台分类机制设计）\n\n### ✅ 今日进展：\n- 构建一个统一入口函数 `run_classification()`；\n- 平台识别机制上线（通过“原始平台”字段判断使用哪套规则）；\n- 研究是否以“配置驱动分类 + 多维标签”方式重构分类系统。\n\n### ❗️ 遇到的问题：\n- 有的分类过于细碎，导致汇总难度上升；\n- 有成员提到“其实我也分不清自己到底花了多少钱在吃喝上”；\n- 标签之间互斥逻辑尚未建立。\n\n### 💡 尝试与方案：\n- 引入“标签归一规则”：如“饮料”、“水果”→统一归类为“吃喝”；\n- 优化输出格式，保留交易原始信息 + 自动分类 + 人工用途字段；\n- 计划后续构建“标签汇总表”与“标签合并映射表”。\n\n---\n\n## 📆 2025-07-11（截图分析与字段思考）\n\n### ✅ 今日进展：\n- 上传账单截图，思考字段应由系统填还是人工填；\n- 样例包括时间、金额、商品说明、交易对方、大类、标签、说明等字段；\n- 明确了字段结构对“可追踪性”和“用途透明度”的关键作用。\n\n### ❗️ 遇到的问题：\n- “大类”、“标签”、“说明”能否完全自动化判断存在疑问；\n- 手动标记分类效率较低，且易产生主观误差；\n- 如果后期每月都分析，如何提高复用率？\n\n### 💡 尝试与方案：\n- 第一阶段：人工标记 + 自动匹配（使用 Excel VLOOKUP 或 Python 脚本）；\n- 第二阶段：建立关键词 → 分类的标准字典库，做成可共享数据资产；\n- 第三阶段：探索 GPT 接入方式，对备注/交易描述进行语义理解辅助分类。\n\n---\n\n\n📎 后续建议：\n\n建议将规则字典与样本记录同步管理（可用 Excel 或 SQLite）；\n尝试部署一个本地可视化小工具，让你家人也能参与标注或回顾账单；\n自动脚本规划：\n扫描账单目录；\n执行关键词匹配分类；\n导出分类结果为 CSV；\n输出图表（如支出雷达图、饼图、趋势图）；\n若你后续决定使用 Obsidian，我也可以帮你生成一套每日账单研究的 Daily Template 模板。"}];
+    let currentArticleId = ARTICLES.length > 0 ? ARTICLES[0].id : '';
+    let chartsInitialized = false;
+
+    function switchSubApp(app) {
+        document.querySelectorAll('.subapp-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(`btn-sub-${app}`).classList.add('active');
+        document.querySelectorAll('.subapp-view').forEach(v => v.style.display = 'none');
+        document.getElementById(`subapp-${app}`).style.display = 'block';
+
+        const urlMap = {
+            'portal': 'http://localhost:80/ (nginx-reverse-proxy -> nginx/html/index.html)',
+            'mkdocs': 'http://localhost:8001/ (mylearningnotes-mkdocs-1_v2 -> MkDocs Material)',
+            'radar': 'http://localhost:5000/radars (API/app.py -> Radar Dashboard & Chart.js)'
+        };
+        document.getElementById('browser-url-bar').textContent = urlMap[app];
+
+        if (app === 'mkdocs') {
+            renderMkdocsSidebar();
+            selectArticleById(currentArticleId);
+        }
+    }
+
+    function renderMkdocsSidebar() {
+        const q = (document.getElementById('mkdocsSearchInput').value || '').toLowerCase().trim();
+        const container = document.getElementById('mkdocsSidebarContainer');
+        const grouped = {};
+        ARTICLES.forEach(a => {
+            if (q && !a.title.toLowerCase().includes(q) && !a.content.toLowerCase().includes(q) && !a.rel_path.toLowerCase().includes(q)) {
+                return;
+            }
+            if (!grouped[a.category]) grouped[a.category] = [];
+            grouped[a.category].push(a);
+        });
+
+        let htmlStr = '';
+        Object.keys(grouped).forEach(cat => {
+            htmlStr += `<div class="text-uppercase text-muted fw-bold mt-2 mb-1 px-2" style="font-size:0.73rem;">${cat}</div>`;
+            grouped[cat].forEach(item => {
+                const activeCls = item.id === currentArticleId ? 'active' : '';
+                htmlStr += `<button class="mkdocs-nav-item ${activeCls}" onclick="selectArticleById('${item.id}')">
+                    <div class="text-truncate">${item.title}</div>
+                    <div class="opacity-75" style="font-size:0.72rem;">${item.rel_path} (${item.size_kb} KB)</div>
+                </button>`;
+            });
+        });
+        container.innerHTML = htmlStr || '<div class="text-muted small p-2">未找到匹配的笔记</div>';
+    }
+
+    function selectArticleById(id) {
+        const art = ARTICLES.find(a => a.id === id) || ARTICLES[0];
+        if (!art) return;
+        currentArticleId = art.id;
+        renderMkdocsSidebar();
+        document.getElementById('currentDocPathBadge').textContent = `docs/${art.rel_path}`;
+        document.getElementById('currentDocSizeBadge').textContent = `大小：${art.size_kb} KB`;
+        document.getElementById('mkdocsArticleViewer').innerHTML = marked.parse(art.content);
+    }
+
+    function toggleRadarSubView(view) {
+        ['list', 'charts', 'add'].forEach(v => {
+            document.getElementById(`radar-sub-${v}`).style.display = v === view ? 'block' : 'none';
+            const btn = document.getElementById(`btn-radar-${v}`);
+            if (btn) btn.classList.toggle('active', v === view);
+        });
+        if (view === 'charts' && !chartsInitialized) {
+            chartsInitialized = true;
+            new Chart(document.getElementById('statusChartCanvas'), {
+                type: 'pie',
+                data: {
+                    labels: ['Open', 'Closed', 'WIP'],
+                    datasets: [{ data: [10, 6, 4], backgroundColor: ['#28a745', '#6c757d', '#ffc107'] }]
+                }
+            });
+            new Chart(document.getElementById('domainChartCanvas'), {
+                type: 'bar',
+                data: {
+                    labels: ['Audio', 'Camera', 'UI'],
+                    datasets: [{ label: 'Radar 数', data: [5, 9, 6], backgroundColor: '#007bff' }]
+                }
+            });
+        }
+    }
+</script>
+</body>
+</html>

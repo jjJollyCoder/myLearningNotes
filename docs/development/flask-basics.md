@@ -331,7 +331,7 @@ pip install flask-limiter flask-cors flask-login
 from flask import Flask, request, jsonify, abort
 
 app = Flask(__name__)
-API_TOKEN = "your_secret_token_here"
+API_TOKEN = "<YOUR_API_TOKEN_PLACEHOLDER>"
 
 @app.before_request
 def check_token():
@@ -345,7 +345,7 @@ def check_token():
 
 ```bash
 curl -X POST http://localhost:8000/api/run \
-  -H "Authorization: Bearer your_secret_token_here"
+  -H "Authorization: Bearer `<YOUR_API_TOKEN_PLACEHOLDER>`"
 ```
 
 #### 3）JS 前端示例：
@@ -353,7 +353,7 @@ curl -X POST http://localhost:8000/api/run \
 ```js
 fetch('/api/run', {
   method: 'POST',
-  headers: { 'Authorization': 'Bearer your_secret_token_here' }
+  headers: { 'Authorization': 'Bearer `<YOUR_API_TOKEN_PLACEHOLDER>`' }
 });
 ```
 
@@ -373,7 +373,7 @@ fetch('/api/run', {
 
 * URL: `http://localhost:8000/api/run`
 * Method: `POST`
-* Headers: `Authorization: Bearer your_secret_token_here`
+* Headers: `Authorization: Bearer `<YOUR_API_TOKEN_PLACEHOLDER>``
 * Body: raw 或 JSON（可选）
 
 ---
